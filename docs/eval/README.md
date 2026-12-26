@@ -2,7 +2,7 @@
 
 `any-rag eval` scores search against labelled queries, in process, per method set and per query type. Cases are JSON lines:
 
-    {"id":"q01","query":"...","type":"nl","gold":[{"path":"docs/concepts.md","start_line":3,"end_line":3}]}
+    {"id":"q01","query":"...","type":"nl","gold":[{"path":"docs/concepts.md","start_line":7,"end_line":7}]}
 
 A hit is relevant when it has a gold path and its line range overlaps a gold span, so labels survive re-chunking. Recall@k is the share of gold spans hit in the top k; MRR@10 is 1/rank of the first relevant hit. An empty `gold` is a no-answer query: it is only counted, with how many of them still returned hits.
 

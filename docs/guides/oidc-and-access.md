@@ -8,7 +8,7 @@ any-rag is a resource server, never an authorization server: it verifies bearer 
 
 ## 1. Register clients at the IdP
 
-Any OIDC provider that publishes discovery at `<issuer>/.well-known/openid-configuration` works. Create:
+The provider must publish discovery at `<issuer>/.well-known/openid-configuration`, and its access tokens must carry the claim `typ` equal to `Bearer` (Keycloak does). Create:
 
 - A public client for the CLI (`auth.oidc.client_id`): device authorization grant enabled (and the authorization code grant with PKCE for `any-rag login --browser`, redirect `http://127.0.0.1/callback` with any port), scopes `openid`.
 - A public client for the web UI (the `ui` role): authorization code with PKCE, redirect `<server.public_url>/auth/callback`. It may be the same client as the CLI one.
@@ -66,6 +66,6 @@ How long a web login lasts is decided by the identity provider (its SSO session 
 
 The session key above is generated for the test; use a random secret from your secret store. For the client side see the [remote client quickstart](../quickstart/remote-client.md).
 
-Tenants are separate sets of collections and documents; [multitenancy](multitenancy.md) grants them by group.
+Tenants are separate sets of collections and documents; [multitenancy](multitenancy.md) grants them by group. What this protects and what not: [access and tenants](../access.md).
 
 Next: [step 7, Kubernetes](../running/kubernetes.md).

@@ -54,7 +54,7 @@ The full list is in [limits](docs/limits.md).
 ## Documentation
 
 - [The path](docs/README.md): seven steps, from one folder on a laptop to Kubernetes
-- [Concepts](docs/concepts.md) and [limits](docs/limits.md)
+- [Concepts](docs/concepts.md), [access and tenants](docs/access.md) and [limits](docs/limits.md)
 - Reference: [configuration](docs/reference/config.md), [CLI](docs/reference/cli/any-rag.md), [HTTP API](docs/reference/openapi.yaml)
 - [Examples](examples)
 
