@@ -1,5 +1,9 @@
 # Guide: sync
 
+Builds on: [step 4](../quickstart/service.md)
+
+New here: a local database and a server that exchange changes, so you can write offline and share later.
+
 Two instances exchange documents with `push` and `pull`, and a whole collection moves offline as a bundle. Examples: [`examples/sync`](../../examples/sync/.any-rag/config.yaml) (`.any-rag/config.yaml` is the local side, found by discovery; `server.yaml` the remote, passed with `--config`).
 
 ## Model
@@ -60,3 +64,5 @@ any-rag export --out notes.tar.gz --collection notes
 any-rag --database-url file:./third.db import notes.tar.gz
 any-rag --database-url file:./third.db get notes/plan.md
 ```
+
+Next: [step 6, logins and tenants](oidc-and-access.md).

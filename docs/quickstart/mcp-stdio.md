@@ -1,8 +1,12 @@
 # Quickstart: MCP over stdio
 
-`any-rag mcp` serves the tools `search`, `get_document`, `get_chunk`, `list_collections`, `ingest`, `delete_document` and `job_status` on stdin and stdout, for a local MCP client. Stdout carries only protocol frames; logs go to stderr.
+Builds on: [step 1](local-cli.md)
 
-Prepare a database with some notes:
+New here: an agent searches your notes over MCP, with no shell commands of its own.
+
+MCP (Model Context Protocol) is how a coding agent calls tools. `any-rag mcp` serves the tools `search`, `get_document`, `get_chunk`, `list_collections`, `ingest`, `delete_document`, `job_status`, `set_meta`, `find_by_meta`, `link`, `unlink`, `links` and `graph` on stdin and stdout, for a local MCP client. Stdout carries only protocol frames; logs go to stderr.
+
+This example has its own folder and config, so it prepares its own database with the same notes:
 
 ```sh ci
 cd examples/mcp-stdio
@@ -22,3 +26,5 @@ printf '%s\n' \
 ```
 
 To use it from an MCP client, register the server as in [`examples/mcp-stdio/mcp.json`](../../examples/mcp-stdio/mcp.json) (set the absolute config path). With `remote.url` set, the same command proxies every tool call to the remote; see [remote client](remote-client.md).
+
+Next: [step 3, linked documents](links.md).

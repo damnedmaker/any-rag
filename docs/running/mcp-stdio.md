@@ -14,7 +14,7 @@ printf '%s\n' \
   any-rag mcp --config .any-rag/config.yaml 2>/dev/null | grep '"path":"hello.md"'
 ```
 
-Tools: `search`, `get_document`, `get_chunk`, `list_collections`, `ingest`, `delete_document`, `job_status`. See the [quickstart](../quickstart/mcp-stdio.md).
+Tools: `search`, `get_document`, `get_chunk`, `list_collections`, `ingest`, `delete_document`, `job_status`, `set_meta`, `find_by_meta`, `link`, `unlink`, `links` and `graph`. See the [quickstart](../quickstart/mcp-stdio.md).
 
 Parts: a document has parts 1 to N, at most about 2000 bytes each. A `search` hit holds the part that matched, with `part` and `parts`; hits that do not fit one answer are left out and counted in `note`. `get_document` with `content: true` (or `part`) returns as many parts as fit one answer (about 18,000 tokens and 44,000 characters). To read on, pass `next_cursor` as `cursor`. `part` jumps to any part; such an answer is for reading only. A long chunk from `get_chunk` stops the same way.
 

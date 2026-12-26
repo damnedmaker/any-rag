@@ -12,6 +12,6 @@ One binary, seven ways to run it. Pick a mode; each page has a runnable command 
 | Remote client | [remote-client.md](remote-client.md) | [examples/remote-client](../../examples/remote-client/.any-rag/config.yaml) |
 | Web UI | [web-ui.md](web-ui.md) | [examples/web-ui](../../examples/web-ui/.any-rag/config.yaml) |
 
-Get the binary first: [install from a release zip](install.md). Short first walk-throughs are in the [quickstarts](../quickstart/local-cli.md); the keys are in the [configuration reference](../reference/config.md).
+Get the binary first: [install from a release zip](install.md). New here? Follow [the path](../README.md), which starts with [one folder on a laptop](../quickstart/local-cli.md); the keys are in the [configuration reference](../reference/config.md).
 
 CI runs `config validate` on every example (`mise run check:examples`) and the commands of these pages that need no external service. Compose and the chart need a container runtime or a cluster: CI checks the compose file against the snapshot image and renders the chart with the values example.

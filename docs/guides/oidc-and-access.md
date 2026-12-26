@@ -1,5 +1,9 @@
 # Guide: OIDC and access
 
+Builds on: [step 4](../quickstart/service.md)
+
+New here: logins from your identity provider, groups that decide who reads and writes which documents, and tenants.
+
 any-rag is a resource server, never an authorization server: it verifies bearer tokens from your identity provider (IdP) and maps their claims to a principal of subject, tenant and groups. The access rules decide what that principal may read and write. Full config keys: [config reference](../reference/config.md). Example config: [`examples/oidc`](../../examples/oidc/.any-rag/config.yaml).
 
 ## 1. Register clients at the IdP
@@ -61,3 +65,7 @@ curl -sf http://127.0.0.1:7981/.well-known/oauth-protected-resource | grep -q 12
 How long a web login lasts is decided by the identity provider (its SSO session and idle times); any-rag has no session lifetime setting, keeps the refresh token in its database and renews on use, see [the web UI](../running/web-ui.md).
 
 The session key above is generated for the test; use a random secret from your secret store. For the client side see the [remote client quickstart](../quickstart/remote-client.md).
+
+Tenants are separate sets of collections and documents; [multitenancy](multitenancy.md) grants them by group.
+
+Next: [step 7, Kubernetes](../running/kubernetes.md).

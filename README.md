@@ -1,46 +1,77 @@
 # any-rag
 
-RAG service, CLI and MCP server in a single Go binary (any- family).
+Your coding agents search the notes, specs and decisions you wrote in Markdown, and cite the lines they used.
 
-## What it is
+## Why
 
-RAG over markdown in one Go binary: a CLI, an MCP server (stdio and streamable HTTP), an HTTP API with a web UI, and a queue worker. Documents are split into paragraphs, embedded (in-process MiniLM or any OpenAI-compatible API) and searched by meaning, keyword and typed links between documents, with citations to path and line range. Storage is SQLite (a file) or Postgres with pgvector. Local and remote use share one command set, and a local collection can push to and pull from a remote.
+What was decided sits in files that an agent does not read, or reads whole. any-rag is one Go binary that splits Markdown into paragraphs, indexes them by meaning, keyword and the links between documents, and returns the matching passages with path and line range, to you on the command line or to an agent over MCP (Model Context Protocol). It starts as one SQLite file on a laptop and can grow into a shared service.
 
-## Installation
+```mermaid
+flowchart LR
+  M[Markdown files] -->|ingest| R[any-rag]
+  R --> DB[(SQLite or Postgres)]
+  A[Agent] -->|MCP| R
+  P[You] -->|CLI, web UI| R
+  R -->|passages with citations| A
+  L[Local database] <-->|push and pull| R
+```
 
-Build from source with Go (the module needs no cgo):
+## What you get
+
+- [Search by meaning, keyword and links](docs/concepts.md), each hit with a citation
+- [MCP tools for agents](docs/quickstart/mcp-stdio.md) to search, read, store and link
+- [Typed links between documents](docs/quickstart/links.md) and a graph of them
+- [A laptop and a server in step](docs/guides/sync.md), with push, pull and bundles
+- [OIDC logins, read and write groups per path, tenants](docs/guides/oidc-and-access.md)
+- [One binary](docs/running/README.md): CLI, MCP, HTTP API and [web UI](docs/running/web-ui.md)
+
+## Quick start
+
+Install with Go (no cgo), from a [release zip](docs/running/install.md), or use the image `ghcr.io/szymonrychu/any-rag`:
 
     go install github.com/szymonrychu/any-rag/cmd/any-rag@latest
 
-Release zips and the container image `ghcr.io/szymonrychu/any-rag` are published with each release on GitHub Releases; see [install from a release zip](docs/running/install.md).
+Then, from a checkout of this repository ([step 1](docs/quickstart/local-cli.md); the first run downloads the 90 MB embedding model):
 
-## Quickstart
+```sh
+cd examples/local-cli
+any-rag models pull
+any-rag ingest notes --collection notes
+any-rag search "how are hits cited" --collection notes
+```
 
-Local CLI, from a checkout (the first run downloads the 90 MB embedding model):
+Next: [step 2, an agent over MCP](docs/quickstart/mcp-stdio.md).
 
-    cd examples/local-cli
-    any-rag models pull
-    any-rag ingest notes --collection notes
-    any-rag search "how are hits cited" --collection notes
+## When not to use it
 
-Full walk-throughs: [local CLI](docs/quickstart/local-cli.md), [service and container](docs/quickstart/service.md), [MCP over stdio](docs/quickstart/mcp-stdio.md), [MCP over HTTP](docs/quickstart/mcp-http.md), [remote client](docs/quickstart/remote-client.md). One page per run mode (local CLI, compose, Kubernetes chart, MCP stdio and HTTP, remote client, web UI): [docs/running](docs/running/README.md).
+- Your documents are PDFs, scans or office files: any-rag reads Markdown only.
+- You want connectors that pull from other services, or a chat interface that writes answers.
+- You need to embed a large corpus and have no embedding API: the built-in model suits small ones.
+- You need access control and have no OIDC provider.
 
-## Examples
-
-Each directory has its own validated config: [local-cli](examples/local-cli), [mcp-stdio](examples/mcp-stdio), [mcp-http](examples/mcp-http), [remote-client](examples/remote-client), [oidc](examples/oidc), [sync](examples/sync), [service](examples/service), [kubernetes](examples/kubernetes), [web-ui](examples/web-ui).
+The full list is in [limits](docs/limits.md).
 
 ## Documentation
 
-- [Concepts](docs/concepts.md): collections, paragraphs, spaces, jobs, links, the graph, meta and layered config
-- Guides: [OIDC and access](docs/guides/oidc-and-access.md), [multitenancy](docs/guides/multitenancy.md), [sync](docs/guides/sync.md), [agents](docs/guides/agents.md), [any-sdd specs](docs/guides/any-sdd.md), [admin backup](docs/guides/admin-backup.md), [embedders](docs/guides/embedders.md), [operations](docs/guides/operations.md)
-- [Configuration reference](docs/reference/config.md) and [JSON schema](docs/reference/config.schema.json)
-- [CLI reference](docs/reference/cli/any-rag.md), [HTTP API (OpenAPI)](docs/reference/openapi.yaml)
+- [The path](docs/README.md): seven steps, from one folder on a laptop to Kubernetes
+- [Concepts](docs/concepts.md) and [limits](docs/limits.md)
+- Reference: [configuration](docs/reference/config.md), [CLI](docs/reference/cli/any-rag.md), [HTTP API](docs/reference/openapi.yaml)
+- [Examples](examples)
+
+## Other any projects
+
+- [any-sdd](https://github.com/szymonrychu/any-sdd): plans, open questions and progress of agent work
+- [any-secrets](https://github.com/szymonrychu/any-secrets): agents put passwords into encrypted files without seeing them
+- [any-agents-session-operator](https://github.com/szymonrychu/any-agents-session-operator): Claude Code sessions as Kubernetes objects
+- [any-agents-matrix-connector](https://github.com/szymonrychu/any-agents-matrix-connector): talk to those sessions from a Matrix room
+- [any-skills](https://github.com/szymonrychu/any-skills): serves skills to agents over MCP
 
 ## Development
 
     mise install
     mise run lint
     mise run test
+    mise run check:hygiene
 
 ## License
 
