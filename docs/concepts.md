@@ -1,6 +1,6 @@
 # Concepts
 
-What any-rag stores and how a question finds it. Each idea builds only on the ones above it.
+What any-rag stores and how a question finds it. The basic ideas come first.
 
 ## What is stored
 
