@@ -18,7 +18,14 @@ mkdir "$work/bin"
 ln -s "$bin" "$work/bin/any-rag"
 cp -R "$repo/examples" "$work/examples"
 export PATH="$work/bin:$PATH"
+# ci.yml names its pages one by one. Step 3 of the docs path uses the database
+# of step 1, so it runs right after it.
+pages=()
 for md in "$@"; do
+  pages+=("$md")
+  if [ "$md" = docs/quickstart/local-cli.md ]; then pages+=(docs/quickstart/links.md); fi
+done
+for md in "${pages[@]}"; do
   awk -v open="\`\`\`sh $tag" '$0 == open {on=1; next} /^```$/{on=0} on' "$md" >"$work/body.sh"
   [ -s "$work/body.sh" ] || { echo "no 'sh $tag' blocks in $md" >&2; exit 1; }
   { echo 'set -euo pipefail; shopt -s inherit_errexit'; cat "$work/body.sh"; } >"$work/block.sh"

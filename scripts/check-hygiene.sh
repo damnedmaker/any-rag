@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Project hygiene gate (AC22, AC23, AC25): no URL host outside example
 # domains, loopback and a short list of public sites; no module of the
-# owner besides any-rag itself; README sections, project files, mise tasks
-# and a released CHANGELOG heading exist; every action is pinned by SHA.
+# owner besides any-rag itself; project files, mise tasks and a released
+# CHANGELOG heading exist; every action is pinned by SHA; the documentation
+# rules of check-docs.sh hold.
 # Usage: scripts/check-hygiene.sh (from anywhere inside the repo)
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -15,7 +16,10 @@ bad() { echo "hygiene: $*" >&2; fail=1; }
 # project uses; Go module paths in .go, go.mod and go.sum are covered by
 # `go list -m all` below and the licenses job.
 public='www.apache.org|json-schema.org|huggingface.co'
-allowed_paths='github\.com/(szymonrychu/(any-rag|any-sdd)|gitleaks/gitleaks|google/go-licenses|segmentio/asm)|ghcr\.io/szymonrychu/(any-rag|charts)|docker\.io/example/|gcr\.io/distroless/'
+# The README lists the other any projects, one line each, so their public
+# repositories may be linked. Links only: the module check below still holds.
+siblings='any-sdd|any-skills|any-secrets|any-agents-session-operator|any-agents-matrix-connector'
+allowed_paths='github\.com/(szymonrychu/(any-rag|'"$siblings"')|gitleaks/gitleaks|google/go-licenses|segmentio/asm)|ghcr\.io/szymonrychu/(any-rag|charts)|docker\.io/example/|gcr\.io/distroless/'
 tracked() { git ls-files -z -- . ':!internal/web/static/' ':!tools/browser/package-lock.json' "$@"; }
 scan() { tracked "$@" | xargs -0 grep -IhoE "$pat" | sort -u; }
 host_of() { sed -E 's#^https?://##; s#[/?\#].*##; s#.*@##; s#[^A-Za-z0-9.-].*##'; }
@@ -34,9 +38,11 @@ done
 
 # AC22: no orchestrator, cluster-platform or any-* internals named in code,
 # config keys, docs or tests. AGENTS.md states the rule itself and this
-# script and the acceptance checklist name the pattern, so they are skipped.
+# script names the pattern, so they are skipped. The one public name of the
+# Matrix connector is allowed, because the README lists that sibling project.
 forbidden='orchestrat|tatara|claude-code|any-mcp|agents-(orchestrator|common|webhook|schedule|history|usage|vault|mindmap|taskboard|matrix|app|boox|web|helmfile)'
-hits=$(git grep -nIiE "$forbidden" -- . ':!internal/web/static/' ':!tools/browser/package-lock.json' ':!AGENTS.md' ':!scripts/check-hygiene.sh' ':!docs/release/v0.1.0-acceptance.md' || true)
+hits=$(git grep -nIiE "$forbidden" -- . ':!internal/web/static/' ':!tools/browser/package-lock.json' ':!AGENTS.md' ':!scripts/check-hygiene.sh' |
+  sed 's/any-agents-matrix-connector//g' | grep -iE "$forbidden" || true)
 [ -z "$hits" ] || bad "names of other systems (AC22): $hits"
 
 # AC22: no module of the owner other than this one.
@@ -44,10 +50,7 @@ mod=$(go list -m)
 others=$(go list -m all | awk '{print $1}' | grep -E '^github\.com/szymonrychu/' | grep -vx "$mod" || true)
 [ -z "$others" ] || bad "depends on sibling modules: $others"
 
-# AC25: README sections in order, project files, mise tasks, release headings.
-want='What it is|Installation|Quickstart|Examples|Documentation|Development|License'
-got=$(sed -n 's/^## //p' README.md | grep -xE "$want" | paste -sd'|' -)
-[ "$got" = "$want" ] || bad "README sections are '$got', want '$want'"
+# AC25: project files, mise tasks, release headings.
 for f in LICENSE AGENTS.md MEMORY.md ROADMAP.md CHANGELOG.md mise.toml; do
   [ -s "$f" ] || bad "$f missing"
 done
@@ -59,6 +62,9 @@ grep -qE '^## v[0-9]+\.[0-9]+\.[0-9]+( |$)' CHANGELOG.md || bad "CHANGELOG.md ha
 # AC25: actions pinned by a full commit SHA.
 unpinned=$(grep -hE '^\s*-?\s*uses:' .github/workflows/*.yml | grep -vE '@[0-9a-f]{40}( |$)' || true)
 [ -z "$unpinned" ] || bad "actions not pinned by SHA: $unpinned"
+
+# AC25: README template and docs path.
+scripts/check-docs.sh || fail=1
 
 [ "$fail" = 0 ] && echo "hygiene ok"
 exit "$fail"

@@ -1,5 +1,9 @@
 # Quickstart: service and container
 
+Builds on: [step 2](mcp-stdio.md)
+
+New here: one long-running server (`any-rag serve`) that several clients reach over HTTP, instead of one process per command.
+
 The release image `ghcr.io/szymonrychu/any-rag` (multi-arch, non-root, MiniLM baked in) runs `any-rag serve` on port 8080. CI checks the compose file against the snapshot image (`mise run check:compose IMAGE`) and runs the plain Docker block below verbatim against it.
 
 With compose (SQLite on a volume by default; the config is [`deploy/any-rag.yaml`](../../deploy/any-rag.yaml), collection `docs`):
@@ -32,3 +36,5 @@ curl -sf --retry 30 --retry-delay 1 --retry-connrefused --retry-all-errors http:
 `docker stop any-rag` stops it.
 
 `--insecure` is acceptable here only because the port is published on loopback. For anything shared, set `auth.oidc.issuer` and `server.public_url` instead and put TLS in front. Then use the [remote client](remote-client.md) against it.
+
+Next: [step 5, a laptop and a server in step](../guides/sync.md).

@@ -1,20 +1,24 @@
 # Quickstart: local CLI
 
-One binary, one SQLite file, no server. The embedder runs in-process (MiniLM, about 90 MB, downloaded once).
+Builds on: nothing
 
-Install `any-rag` (see the README) and use the example config:
+New here: one command-line tool that indexes a folder of Markdown and searches it.
+
+One binary, one SQLite file, no server. It needs the `any-rag` binary (see [the README](../../README.md#quick-start)), a checkout of this repository and, once, a download of about 90 MB: the embedding model (MiniLM), which turns text into vectors for search by meaning and runs inside the process. What any-rag does not do is in [limits](../limits.md).
+
+A collection is a named set of documents. The example config declares the collection `notes`, which is created on first use. Ingest (store and index) the sample notes, then search them:
 
 ```sh ci
 cd examples/local-cli
 any-rag models pull
-any-rag config validate
-```
-
-The config declares the collection `notes`; it is created on first use. Ingest the sample notes and search:
-
-```sh ci
 any-rag ingest notes --collection notes
 any-rag search "how are hits cited" --collection notes
+```
+
+Check the config and see what was stored (a job is the background work that embeds a new document):
+
+```sh ci
+any-rag config validate
 any-rag collections list
 any-rag jobs list
 ```
@@ -37,4 +41,4 @@ any-rag config validate
 
 `./any-rag.yaml` is not discovered. See the [configuration reference](../reference/config.md).
 
-Next: [MCP over stdio](mcp-stdio.md), [concepts](../concepts.md). Every flag is in the [CLI reference](../reference/cli/any-rag.md).
+Next: [step 2, an agent over MCP](mcp-stdio.md). The ideas behind it are in [concepts](../concepts.md). Every flag is in the [CLI reference](../reference/cli/any-rag.md).
