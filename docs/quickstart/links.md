@@ -4,7 +4,7 @@ Builds on: [step 1](local-cli.md)
 
 New here: a typed link from one document to another, which search can follow.
 
-A link says how two documents relate: `relates_to` (the default), `builds_on`, `derived_from`, `contradicts`, `supersedes` or `see_also`. Both documents must already exist. In the folder and database of step 1:
+A link says how two documents relate: `relates_to` (the default), `builds_on`, `derived_from`, `contradicts`, `supersedes` or `see_also`. Both documents must already exist. Run it from the repository root; it uses the database of step 1:
 
 ```sh ci
 cd examples/local-cli

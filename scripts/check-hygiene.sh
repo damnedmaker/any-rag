@@ -16,10 +16,10 @@ bad() { echo "hygiene: $*" >&2; fail=1; }
 # project uses; Go module paths in .go, go.mod and go.sum are covered by
 # `go list -m all` below and the licenses job.
 public='www.apache.org|json-schema.org|huggingface.co'
-# The README lists the other any projects, one line each, so their public
-# repositories may be linked. Links only: the module check below still holds.
-siblings='any-sdd|any-skills|any-secrets|any-agents-session-operator|any-agents-matrix-connector'
-allowed_paths='github\.com/(szymonrychu/(any-rag|'"$siblings"')|gitleaks/gitleaks|google/go-licenses|segmentio/asm)|ghcr\.io/szymonrychu/(any-rag|charts)|docker\.io/example/|gcr\.io/distroless/'
+# The README lists the other any projects, one line each, so it alone may also
+# link their public repositories. Links only: the module check below still holds.
+siblings='any-skills|any-secrets|any-agents-session-operator|any-agents-matrix-connector'
+allowed_paths='github\.com/(szymonrychu/(any-rag|any-sdd)|gitleaks/gitleaks|google/go-licenses|segmentio/asm)|ghcr\.io/szymonrychu/(any-rag|charts)|docker\.io/example/|gcr\.io/distroless/'
 tracked() { git ls-files -z -- . ':!internal/web/static/' ':!tools/browser/package-lock.json' "$@"; }
 scan() { tracked "$@" | xargs -0 grep -IhoE "$pat" | sort -u; }
 host_of() { sed -E 's#^https?://##; s#[/?\#].*##; s#.*@##; s#[^A-Za-z0-9.-].*##'; }
@@ -32,17 +32,20 @@ for h in $(scan | host_of | sort -u); do
 done
 # Registry-style references without a scheme, and owner paths on forges.
 pat='(ghcr\.io|docker\.io|quay\.io|gcr\.io|public\.ecr\.aws|registry[A-Za-z0-9.-]*\.[a-z]+|github\.com)/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)?'
-for r in $(scan ':!*.go' ':!go.mod' ':!go.sum'); do
+for r in $(scan ':!*.go' ':!go.mod' ':!go.sum' ':!README.md'); do
   printf '%s\n' "$r" | grep -qE "^($allowed_paths)" || bad "reference $r is not an allowed registry or owner path"
+done
+for r in $(grep -IhoE "$pat" README.md | sort -u); do
+  printf '%s\n' "$r" | grep -qE "^($allowed_paths|github\.com/szymonrychu/($siblings))" || bad "README.md: reference $r is not an allowed registry or owner path"
 done
 
 # AC22: no orchestrator, cluster-platform or any-* internals named in code,
 # config keys, docs or tests. AGENTS.md states the rule itself and this
 # script names the pattern, so they are skipped. The one public name of the
-# Matrix connector is allowed, because the README lists that sibling project.
+# Matrix connector is allowed in README.md, which lists that sibling project.
 forbidden='orchestrat|tatara|claude-code|any-mcp|agents-(orchestrator|common|webhook|schedule|history|usage|vault|mindmap|taskboard|matrix|app|boox|web|helmfile)'
 hits=$(git grep -nIiE "$forbidden" -- . ':!internal/web/static/' ':!tools/browser/package-lock.json' ':!AGENTS.md' ':!scripts/check-hygiene.sh' |
-  sed 's/any-agents-matrix-connector//g' | grep -iE "$forbidden" || true)
+  sed '/^README\.md:/s/any-agents-matrix-connector//g' | grep -iE "$forbidden" || true)
 [ -z "$hits" ] || bad "names of other systems (AC22): $hits"
 
 # AC22: no module of the owner other than this one.
