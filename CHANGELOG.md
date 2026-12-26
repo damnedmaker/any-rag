@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v0.28.2 - 2026-12-26
+
+### Changed
+
+- Dependency updates: go-oidc 3.22.0, mapstructure 2.6.0, jsonschema-go 0.4.4, pgx 5.14.0, goldmark 1.8.8, x/oauth2 0.38.0, x/text 0.45.0; busybox 1.38 and a newer pgvector pg17 image in the compose file and backup guide.
+
+### Security
+
+- pgx 5.14.0: with `sslmode=verify-ca` and no root certificate the server host name is now verified too; a database URL whose host does not match the certificate fails to connect (set `sslrootcert` to keep the old check). PostgreSQL 14 is no longer supported by the driver.
+
 ## v0.28.1 - 2026-12-26
 
 ### Changed

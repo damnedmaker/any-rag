@@ -106,8 +106,8 @@ This applies to SQLite on the chart's PVC. With Postgres there is no data volume
 3. Copy the file out through a throwaway pod that has a shell and `tar` and mounts the same PVC:
 
    ```sh
-   kubectl -n rag run backup-reader --image=busybox:1.37 --restart=Never --overrides='{
-     "spec": {"containers": [{"name": "backup-reader", "image": "busybox:1.37", "command": ["sleep", "3600"],
+   kubectl -n rag run backup-reader --image=busybox:1.38 --restart=Never --overrides='{
+     "spec": {"containers": [{"name": "backup-reader", "image": "busybox:1.38", "command": ["sleep", "3600"],
        "volumeMounts": [{"name": "data", "mountPath": "/data"}]}],
        "volumes": [{"name": "data", "persistentVolumeClaim": {"claimName": "any-rag"}}]}}'
    kubectl -n rag wait --for=condition=Ready pod/backup-reader

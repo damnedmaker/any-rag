@@ -12,7 +12,7 @@ services:
   # The named volume is created root-owned and the image runs as non-root
   # (uid 65532), so one short job hands it over before any-rag starts.
   data-init:
-    image: busybox:1.37
+    image: busybox:1.38
     command: ["chown", "65532:65532", "/data"]
     volumes:
       - data:/data
@@ -41,7 +41,7 @@ services:
   # port, so only containers of this project reach it.
   postgres:
     profiles: [postgres]
-    image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust
       POSTGRES_DB: anyrag
