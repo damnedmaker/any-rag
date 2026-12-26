@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Documentation: new README, `docs/README.md` with a numbered path from one folder to Kubernetes, a page on links, a limits page, and `scripts/check-docs.sh`. The MCP tool lists name every tool; version numbers in the install and Kubernetes pages are current.
+- Documentation: new README, `docs/README.md` with a numbered path from one folder to Kubernetes, a page on links, a limits page, and `scripts/check-docs.sh`. The MCP tool lists name every tool; version numbers in the install and Kubernetes pages are current. Concepts are in learning order, and a new page, `docs/access.md`, explains access and tenants.
 - The v0.1.0 acceptance checklist (`docs/release/`) is removed; read it at tag `v0.28.2` if needed.
 
 ## v0.28.2 - 2026-12-26

@@ -17,6 +17,7 @@ Read in this order. Each step adds one idea to an earlier one.
 Ideas and limits:
 
 - [Concepts](concepts.md)
+- [Access and tenants](access.md)
 - [Limits](limits.md)
 
 Guides and more quickstarts:

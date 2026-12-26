@@ -1,9 +1,9 @@
-{"id": "q01", "query": "How does the system know a file was already ingested and skip it?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 3, "end_line": 3}]}
-{"id": "q02", "query": "Into what units are documents divided before they are embedded?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 5, "end_line": 5}]}
-{"id": "q03", "query": "Why are vectors from two different models never mixed in one search?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 9, "end_line": 9}]}
-{"id": "q04", "query": "When does a freshly ingested document become searchable?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 11, "end_line": 11}]}
-{"id": "q05", "query": "What keeps one customer's data separate from another's?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 13, "end_line": 13}]}
-{"id": "q06", "query": "Which search styles are available and which one is the default?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 15, "end_line": 15}]}
+{"id": "q01", "query": "How does the system know a file was already ingested and skip it?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 7, "end_line": 7}]}
+{"id": "q02", "query": "Into what units are documents divided before they are embedded?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 11, "end_line": 11}]}
+{"id": "q03", "query": "Why are vectors from two different models never mixed in one search?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 17, "end_line": 17}]}
+{"id": "q04", "query": "When does a freshly ingested document become searchable?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 19, "end_line": 19}]}
+{"id": "q05", "query": "What keeps one customer's data separate from another's?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 43, "end_line": 43}]}
+{"id": "q06", "query": "Which search styles are available and which one is the default?", "type": "nl", "gold": [{"path": "docs/concepts.md", "start_line": 27, "end_line": 27}]}
 {"id": "q07", "query": "How do I check that the downloaded release archive is not corrupted?", "type": "nl", "gold": [{"path": "docs/running/install.md", "start_line": 13, "end_line": 17}]}
 {"id": "q08", "query": "Does the binary need any runtime or compiler support to run?", "type": "nl", "gold": [{"path": "docs/running/install.md", "start_line": 27, "end_line": 27}]}
 {"id": "q09", "query": "Why does the pod crash right after a default chart install?", "type": "nl", "gold": [{"path": "docs/running/kubernetes.md", "start_line": 9, "end_line": 9}]}
