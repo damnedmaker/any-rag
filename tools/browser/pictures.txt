@@ -6,8 +6,12 @@ cli-link.svg
 cli-link.txt
 cli-links.svg
 cli-links.txt
+cli-oidc.svg
+cli-oidc.txt
 cli-search.svg
 cli-search.txt
+cli-sync.svg
+cli-sync.txt
 collections.png
 document.png
 graph.png
