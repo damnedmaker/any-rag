@@ -37,4 +37,6 @@ any-rag push --collection notes
 any-rag pull --collection notes
 ```
 
-`any-rag logout` revokes the cached login at the identity provider and forgets it; the login is refreshed on use, before each request. CI runs push and pull against a loopback server in the [sync guide](../guides/sync.md).
+The cached login is used per request, not once per process: when the access token (Keycloak issues one that lasts a minute) has less than 30 seconds left, the client refreshes it from the refresh token, so a long command, `any-rag ui` or `mcp` keeps working for as long as the identity provider keeps the session. Processes share the cache under a lock file next to it (`tokens.json.lock`), so each refresh token is used once even when several run at the same time. A request answered with 401 is repeated once with a newer token when its body can be replayed. The login ends only when the identity provider refuses the refresh (`invalid_grant`, for example after its idle time): then every call says `login required: run 'any-rag login'`, and the next call after a new `login` works without a restart. `any-rag logout` revokes the refresh token at the identity provider (a warning on stderr if that fails) and deletes it from the cache. A cached token is never sent over cleartext http to a host that is not loopback.
+
+CI runs push and pull against a loopback server in the [sync guide](../guides/sync.md).

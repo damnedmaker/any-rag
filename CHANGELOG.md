@@ -6,11 +6,12 @@
 
 ### Security
 
-- A changed or removed read or write group is now applied to the stored documents of tenants that come from a token claim. Before, only the default, declared and feed tenants were restamped, so a removed group kept its access, also after a restart. The service worker now checks every tenant in the database at start and every minute; the first start after the upgrade applies earlier rule changes too.
+- A changed or removed read or write group is now applied to the stored documents of tenants that come from a token claim. Before, only the default, declared and feed tenants were restamped, so a removed group kept its access, also after a restart. The worker of `any-rag serve` now checks every tenant in the database at start and every minute (`mcp` and `ui` do not); the first start after the upgrade applies earlier rule changes too.
 - Every tenant in the database is restamped by the rules that apply to it (its own `access` block if declared, else the global one), also a tenant removed from `tenancy.tenants`. Servers sharing a database need the same `access` and `tenancy.tenants` config.
 
 ### Changed
 
+- Documentation: one page per way to run. The local CLI, MCP stdio, MCP HTTP, remote client and compose pages of `docs/running/` are merged into the matching `docs/quickstart/` pages.
 - Documentation: new README, `docs/README.md` with a numbered path from one folder to Kubernetes, a page on links, a limits page, and `scripts/check-docs.sh`. The MCP tool lists name every tool; version numbers in the install and Kubernetes pages are current. Concepts are in learning order, and a new page, `docs/access.md`, explains access and tenants.
 - The v0.1.0 acceptance checklist (`docs/release/`) is removed; read it at tag `v0.28.2` if needed.
 

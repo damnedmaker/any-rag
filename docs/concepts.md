@@ -10,7 +10,7 @@ What any-rag stores and how a question finds it. The basic ideas come first.
 
 **Paragraph (chunk).** Documents are split at block boundaries into paragraph-level units (paragraphs, list items, code blocks, tables, quotes); consecutive short ones under the same heading are merged up to about 64 estimated tokens (never across a heading, never past 256). Each keeps its heading path and line and byte range, which is what search hits cite. Identical text shares one embedding.
 
-**Part.** A document's Markdown is numbered in parts 1 to N of at most about 2000 bytes; a chunk is one part, a long chunk several. A search hit names the part that matched, and MCP answers are paged by part ([MCP over stdio](running/mcp-stdio.md)). The numbers hold until the document changes.
+**Part.** A document's Markdown is numbered in parts 1 to N of at most about 2000 bytes; a chunk is one part, a long chunk several. A search hit names the part that matched, and MCP answers are paged by part ([MCP over stdio](quickstart/mcp-stdio.md#long-answers-and-replacing)). The numbers hold until the document changes.
 
 ## How it becomes searchable
 

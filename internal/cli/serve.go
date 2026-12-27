@@ -71,10 +71,12 @@ func runServe(ctx context.Context, cmd *cobra.Command, cfg *config.Config, deps 
 		log.Warn("remote.url is ignored by serve: serve always uses its own database")
 	}
 	var mx *metrics.Metrics
-	engineOpts := deps.engineOpts
+	// Only serve checks claim tenants: mcp and ui run a worker too, on whatever
+	// config their directory gives.
+	engineOpts := append(slices.Clone(deps.engineOpts), engine.WithAllTenantRestamp())
 	if cfg.Server.Metrics.Enabled {
 		mx = metrics.New(version.Version, version.Commit)
-		engineOpts = append(slices.Clone(engineOpts), engine.WithMetrics(mx))
+		engineOpts = append(engineOpts, engine.WithMetrics(mx))
 	}
 	e, err := engine.New(ctx, cfg, engineOpts...)
 	if err != nil {

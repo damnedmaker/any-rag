@@ -8,8 +8,8 @@
 {"id": "q08", "query": "Does the binary need any runtime or compiler support to run?", "type": "nl", "gold": [{"path": "docs/running/install.md", "start_line": 27, "end_line": 27}]}
 {"id": "q09", "query": "Why does the pod crash right after a default chart install?", "type": "nl", "gold": [{"path": "docs/running/kubernetes.md", "start_line": 9, "end_line": 9}]}
 {"id": "q10", "query": "How can I reach the deployed service from my laptop without an ingress?", "type": "nl", "gold": [{"path": "docs/running/kubernetes.md", "start_line": 25, "end_line": 25}]}
-{"id": "q11", "query": "What do I run to authenticate against a remote instance from a script without logging in?", "type": "nl", "gold": [{"path": "docs/running/remote-client.md", "start_line": 13, "end_line": 13}]}
-{"id": "q12", "query": "Is the compose database protected by a password?", "type": "nl", "gold": [{"path": "docs/quickstart/service.md", "start_line": 24, "end_line": 24}, {"path": "docs/running/service-compose.md", "start_line": 20, "end_line": 20}]}
+{"id": "q11", "query": "What do I run to authenticate against a remote instance from a script without logging in?", "type": "nl", "gold": [{"path": "docs/quickstart/remote-client.md", "start_line": 15, "end_line": 15}]}
+{"id": "q12", "query": "Is the compose database protected by a password?", "type": "nl", "gold": [{"path": "docs/quickstart/service.md", "start_line": 24, "end_line": 24}]}
 {"id": "q13", "query": "Which identity provider settings must exist before the server can validate tokens?", "type": "nl", "gold": [{"path": "docs/guides/oidc-and-access.md", "start_line": 11, "end_line": 16}]}
 {"id": "q14", "query": "How do I make the groups come from a nested field in the access token?", "type": "nl", "gold": [{"path": "docs/guides/oidc-and-access.md", "start_line": 24, "end_line": 26}]}
 {"id": "q15", "query": "What happens when a token has a malformed tenant value?", "type": "nl", "gold": [{"path": "docs/guides/oidc-and-access.md", "start_line": 32, "end_line": 32}]}
@@ -38,7 +38,7 @@
 {"id": "q38", "query": "How does the text-only search skip the semantic side from the command line?", "type": "nl", "gold": [{"path": "docs/quickstart/local-cli.md", "start_line": 26, "end_line": 26}]}
 {"id": "q39", "query": "How large is the embedding model that gets fetched on first use?", "type": "nl", "gold": [{"path": "docs/quickstart/local-cli.md", "start_line": 7, "end_line": 7}]}
 {"id": "q40", "query": "Which operations can an MCP client call over standard input?", "type": "nl", "gold": [{"path": "docs/quickstart/mcp-stdio.md", "start_line": 7, "end_line": 7}]}
-{"id": "q41", "query": "Where does the server expose its tool protocol over the network?", "type": "nl", "gold": [{"path": "docs/running/mcp-http.md", "start_line": 3, "end_line": 3}]}
+{"id": "q41", "query": "Where does the server expose its tool protocol over the network?", "type": "nl", "gold": [{"path": "docs/quickstart/mcp-http.md", "start_line": 3, "end_line": 3}]}
 {"id": "q42", "query": "Can the browser interface run on my own machine against the local database?", "type": "nl", "gold": [{"path": "docs/running/web-ui.md", "start_line": 5, "end_line": 5}]}
 {"id": "q43", "query": "How are search results attributed to their source?", "type": "nl", "gold": [{"path": "examples/local-cli/notes/hello.md", "start_line": 7, "end_line": 7}]}
 {"id": "q44", "query": "tombstone retention", "type": "keyword", "gold": [{"path": "docs/guides/sync.md", "start_line": 17, "end_line": 17}, {"path": "docs/reference/config.md", "start_line": 54, "end_line": 54}]}

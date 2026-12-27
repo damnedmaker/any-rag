@@ -45,9 +45,9 @@ A [full backup](guides/admin-backup.md) holds every tenant. It is a local comman
 
 ## Rule changes
 
-A server with the `worker` role queues the stamping job for every tenant in the database, also those that come from a token claim: when it starts and then every minute. Until the job is done, the old groups apply. `any-rag jobs list` shows the `restamp_acl` job of a tenant.
+`any-rag serve` with the `worker` role queues the stamping job for every tenant in the database, also those that come from a token claim: when it starts and then every minute. Until the job is done, the old groups apply. `any-rag jobs list` shows the `restamp_acl` job of a tenant.
 
-Every server that uses the same database needs the same `access` and `tenancy.tenants` config, or they stamp each other's documents back and forth. Local commands do not run this check for claim tenants.
+Every server that uses the same database needs the same `access` and `tenancy.tenants` config, or they stamp each other's documents back and forth. Other commands, `any-rag mcp` and `any-rag ui` included, stamp only `tenancy.default_tenant` and the tenants in `tenancy.tenants`.
 
 ## What is not protected
 
