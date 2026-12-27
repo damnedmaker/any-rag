@@ -163,7 +163,7 @@ const keep = (name, data) => {
 const servers = [];
 async function serve(port, args, extra = {}) {
   const p = spawn(path.join(dir, "bin", "any-rag"), ["serve", "--listen", `127.0.0.1:${port}`, ...args],
-    { env: { ...env, ANY_RAG_SERVER__METRICS__ENABLED: "false", ...extra }, cwd: demo, stdio: ["ignore", "ignore", "inherit"] });
+    { env: { ...env, ANY_RAG_VIEWS__LISTEN: "127.0.0.1:0", ...extra }, cwd: demo, stdio: ["ignore", "ignore", "inherit"] });
   servers.push(p);
   for (let i = 0; ; i++) {
     if (p.exitCode !== null || i === 300) throw new Error(`serve on ${port} not ready`);
