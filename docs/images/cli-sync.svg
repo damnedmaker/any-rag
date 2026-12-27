@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="144" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14">
+<rect width="100%" height="100%" rx="8" fill="#0a0f10"/>
+<text x="16" y="30" fill="#9ccfd6" xml:space="preserve">$ any-rag push --collection help --remote http://127.0.0.1:7979 || echo "exit status $?"</text>
+<text x="16" y="50" fill="#9ccfd6" xml:space="preserve">any-rag push --collection help --remote http://127.0.0.1:7979 --force</text>
+<text x="16" y="70" fill="#dde7e9" xml:space="preserve">pushed help: applied 0, skipped 0, conflicts 1, forbidden 0, reembed 0, removed 0</text>
+<text x="16" y="90" fill="#dde7e9" xml:space="preserve">conflict shipping.md</text>
+<text x="16" y="110" fill="#dde7e9" xml:space="preserve">exit status 1</text>
+<text x="16" y="130" fill="#dde7e9" xml:space="preserve">pushed help: applied 1, skipped 0, conflicts 0, forbidden 0, reembed 0, removed 0</text>
+</svg>

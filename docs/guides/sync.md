@@ -65,4 +65,17 @@ any-rag --database-url file:./third.db import notes.tar.gz
 any-rag --database-url file:./third.db get notes/plan.md
 ```
 
+A push of a document that was edited on both sides, then the forced push:
+
+![A push that reports a conflict and exits 1, then a forced push that applies the document](../images/cli-sync.svg)
+
+```text
+$ any-rag push --collection help --remote http://127.0.0.1:7979 || echo "exit status $?"
+any-rag push --collection help --remote http://127.0.0.1:7979 --force
+pushed help: applied 0, skipped 0, conflicts 1, forbidden 0, reembed 0, removed 0
+conflict shipping.md
+exit status 1
+pushed help: applied 1, skipped 0, conflicts 0, forbidden 0, reembed 0, removed 0
+```
+
 Next: [step 6, logins and tenants](oidc-and-access.md).

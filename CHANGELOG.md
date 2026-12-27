@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Docs: pictures for the sync and login steps and on the docs indexes; the any-sdd guide no longer says an archived spec is removed.
+
 ### Changed
 
 - CI: the job `web-screenshots` takes pictures of the web UI, CLI and MCP from a seeded local demo (`mise run docs:screenshots:web`) and uploads them as the artifact `web-screenshots`.
