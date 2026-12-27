@@ -25,6 +25,10 @@ docker compose --profile postgres up -d
 
 Metrics are at `http://127.0.0.1:8080/metrics` ([Monitoring](../guides/operations.md#monitoring)). Add documents through the API or a [remote client](remote-client.md) pointed at `http://127.0.0.1:8080`. `check:compose` checks `/readyz`, one ingest and search, on SQLite and on the postgres profile.
 
+The web UI of the server lists its collections (here those of a small demo shop):
+
+![Web UI: the list of collections of the demo shop](../images/collections.png)
+
 With plain Docker, using the [MCP over HTTP example config](../../examples/mcp-http/.any-rag/config.yaml):
 
 ```sh image

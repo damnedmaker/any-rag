@@ -1,5 +1,6 @@
 // Takes the pictures of the web UI (PNG) and of the CLI and MCP steps (SVG
-// with the same text as .txt) into dist/web-screenshots, from a throwaway demo
+// with the same text as .txt) into dist/web-screenshots (what CI uploads) and
+// docs/images (what is committed), from a throwaway demo
 // on loopback: invented documents of a small web shop, empty HOME and data dir,
 // no ANY_* settings from outside, no tokens. ANY_DOCS_DENYLIST may name a file
 // of words that must not be pictured, one per line.
@@ -13,8 +14,10 @@ import path from "node:path";
 const bin = process.env.SERVER_BIN;
 if (!bin) throw new Error("SERVER_BIN is not set");
 const root = path.resolve(import.meta.dirname, "../..");
-const out = path.join(root, "dist", "web-screenshots");
-rmSync(out, { recursive: true, force: true });
+const outs = [path.join(root, "dist", "web-screenshots"), path.join(root, "docs", "images")];
+// The names check-docs.sh holds docs/images against.
+const names = readFileSync(path.join(import.meta.dirname, "pictures.txt"), "utf8").trim().split(/\r?\n/);
+rmSync(outs[0], { recursive: true, force: true });
 
 let deny = [];
 if (process.env.ANY_DOCS_DENYLIST) {
@@ -155,7 +158,7 @@ const keep = (name, data) => {
 
 // name, route, and an element that shows the page has its content.
 const shots = [
-  ["search", "/search?q=when+do+I+get+my+money+back", ".hit"],
+  ["search", "/search?q=refund+after+the+parcel+arrives", ".hit"],
   ["collections", "/collections", "tbody tr"],
   ["document", "/documents/help/returns.md", "pre.src"],
   ["graph", "/graph", "#gstat:not(:empty)"], // set in the task that lays out the graph
@@ -202,9 +205,14 @@ try {
     keep(`${name}.png`, png);
   }
   // Write only when every picture passed.
-  mkdirSync(out, { recursive: true });
-  for (const [name, data] of files) writeFileSync(path.join(out, name), data);
-  console.log(`screenshots: ${files.length} files written to ${path.relative(root, out)}`);
+  const taken = files.map(([name]) => name).sort().join(" ");
+  if (taken !== [...names].sort().join(" ")) throw new Error(`pictures.txt does not list what was taken: ${taken}`);
+  rmSync(outs[1], { recursive: true, force: true });
+  for (const out of outs) {
+    mkdirSync(out, { recursive: true });
+    for (const [name, data] of files) writeFileSync(path.join(out, name), data);
+    console.log(`screenshots: ${files.length} files written to ${path.relative(root, out)}`);
+  }
 } finally {
   if (browser) await browser.close();
   srv?.kill();

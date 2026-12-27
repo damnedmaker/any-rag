@@ -1,0 +1,17 @@
+cli-graph.svg
+cli-graph.txt
+cli-ingest.svg
+cli-ingest.txt
+cli-link.svg
+cli-link.txt
+cli-links.svg
+cli-links.txt
+cli-search.svg
+cli-search.txt
+collections.png
+document.png
+graph.png
+jobs.png
+mcp-search.svg
+mcp-search.txt
+search.png

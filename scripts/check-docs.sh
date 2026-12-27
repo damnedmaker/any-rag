@@ -55,6 +55,26 @@ if grep -niwE 'stable|production[- ]ready|secure by default' README.md docs/READ
   bad "unsupported claim in a README"
 fi
 
+# Pictures: docs holds only what docs:screenshots:web writes (pictures.txt),
+# every one of them, each shown with an alt text; a terminal picture has its
+# text in a code block under it.
+outputs=tools/browser/pictures.txt
+while IFS= read -r f; do
+  { [[ $f == docs/images/* ]] && grep -qxF "${f#docs/images/}" "$outputs"; } || bad "$f is not written by docs:screenshots:web"
+done < <(find docs -type f \( -iname '*.png' -o -iname '*.svg' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' -o -path 'docs/images/*' \))
+mapfile -t mds < <(echo README.md; find docs -name '*.md')
+while IFS= read -r n; do
+  [ -s "docs/images/$n" ] || bad "docs/images/$n is missing: take it with docs:screenshots:web"
+  [[ $n == *.txt ]] && continue
+  shown=$(grep -lE "!\[[^]]+\]\([./]*(docs/)?images/${n//./\\.}\)" "${mds[@]}" || true)
+  [ -n "$shown" ] || bad "no page shows $n with an alt text"
+  [[ $n == *.svg ]] || continue
+  for md in $shown; do
+    text=$(awk -v img="images/$n)" 'on && /^```$/ {exit} on; index($0, img) {want=1; next} want && $0 == "```text" {on=1; want=0} want && NF {exit}' "$md")
+    [ "$text" = "$(cat "docs/images/${n%.svg}.txt" 2>/dev/null)" ] || bad "$md: the code block under $n differs from ${n%.svg}.txt"
+  done
+done <"$outputs"
+
 if [ -n "${ANY_DOCS_DENYLIST:-}" ]; then
   [ -s "$ANY_DOCS_DENYLIST" ] || bad "ANY_DOCS_DENYLIST is empty or missing"
   if grep -rniF -f "$ANY_DOCS_DENYLIST" README.md docs examples >&2; then bad "a denied word is in the docs"; fi

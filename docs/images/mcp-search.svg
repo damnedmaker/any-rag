@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1427" height="264" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14">
+<rect width="100%" height="100%" rx="8" fill="#0a0f10"/>
+<text x="16" y="30" fill="#9ccfd6" xml:space="preserve">$ printf '%s\n' \</text>
+<text x="16" y="50" fill="#9ccfd6" xml:space="preserve">  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"demo","version":"0"}}}' \</text>
+<text x="16" y="70" fill="#9ccfd6" xml:space="preserve">  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \</text>
+<text x="16" y="90" fill="#9ccfd6" xml:space="preserve">  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search","arguments":{"query":"free delivery","collections":["help"]}}}' |</text>
+<text x="16" y="110" fill="#9ccfd6" xml:space="preserve">  any-rag mcp 2&gt;/dev/null |</text>
+<text x="16" y="130" fill="#9ccfd6" xml:space="preserve">  jq -r 'select(.id == 2).result.structuredContent.hits[] | "\(.collection)/\(.path)\t\(.heading_path)"'</text>
+<text x="16" y="150" fill="#dde7e9" xml:space="preserve">help/shipping.md    Shipping &gt; Shipping cost</text>
+<text x="16" y="170" fill="#dde7e9" xml:space="preserve">help/returns.md    Returns &gt; How to return an order</text>
+<text x="16" y="190" fill="#dde7e9" xml:space="preserve">help/shipping.md    Shipping &gt; Delivery times</text>
+<text x="16" y="210" fill="#dde7e9" xml:space="preserve">help/payments.md    Payments &gt; Cards</text>
+<text x="16" y="230" fill="#dde7e9" xml:space="preserve">help/returns.md    Returns &gt; Refunds</text>
+<text x="16" y="250" fill="#dde7e9" xml:space="preserve">help/payments.md    Payments &gt; Gift cards</text>
+</svg>

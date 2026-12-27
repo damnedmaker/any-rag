@@ -5,6 +5,7 @@
 ### Changed
 
 - CI: the job `web-screenshots` takes pictures of the web UI, CLI and MCP from a seeded local demo (`mise run docs:screenshots:web`) and uploads them as the artifact `web-screenshots`.
+- Documentation shows pictures of the web UI, CLI and MCP from that demo. The task also writes them to `docs/images/`, and `scripts/check-docs.sh` fails on a missing, unlisted or unshown picture.
 
 ## v0.28.3 - 2026-12-27
 

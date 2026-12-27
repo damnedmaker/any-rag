@@ -25,6 +25,10 @@ flowchart LR
 - [OIDC logins, read and write groups per path, tenants](docs/guides/oidc-and-access.md)
 - [One binary](docs/running/README.md): CLI, MCP, HTTP API and [web UI](docs/running/web-ui.md)
 
+The web UI searching a small demo shop's documents:
+
+![Web search for a refund question: the Refunds section of returns.md is the first hit, with the matching words highlighted](docs/images/search.png)
+
 ## Quick start
 
 Install with Go (no cgo), from a [release zip](docs/running/install.md), or use the image `ghcr.io/szymonrychu/any-rag`:
