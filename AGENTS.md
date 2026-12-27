@@ -33,6 +33,7 @@ and `api` (only for `api.Authenticator`, `api.ProtectedResource` and `api.Defaul
     mise run test:race    # auth and api under -race (cgo on, needs a C compiler)
     mise run lint         # golangci-lint
     mise run fmt
+    mise run docs:screenshots:web # pictures in dist/web-screenshots (needs chromium; CI uploads them)
 
 Build with `CGO_ENABLED=0`. No Docker daemon is assumed locally: container-backed tests run in CI.
 

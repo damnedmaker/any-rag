@@ -39,6 +39,23 @@ cd tools/browser
 SERVER_BIN="$bin" EXAMPLE_DIR="$OLDPWD/examples/web-ui" node density.mjs
 """
 
+[tasks."docs:screenshots:web"]
+description = "Take the web UI, CLI and MCP pictures (dist/web-screenshots) from a seeded local demo; needs chromium from playwright-core install"
+run = """
+set -eu
+# The denylist path is relative to where the task was started: resolve it first.
+if [ -n "${ANY_DOCS_DENYLIST:-}" ]; then
+  deny=$(cd "${MISE_ORIGINAL_CWD:-.}" && realpath -e "$ANY_DOCS_DENYLIST")
+  export ANY_DOCS_DENYLIST="$deny"
+fi
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+go build -o "$tmp/any-rag" ./cmd/any-rag
+cd tools/browser
+[ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
+SERVER_BIN="$tmp/any-rag" node screenshots.mjs
+"""
+
 [tasks.lint]
 description = "Run golangci-lint and the design-rules check"
 run = """
