@@ -37,6 +37,6 @@ curl -sf --retry 30 --retry-delay 1 --retry-connrefused --retry-all-errors http:
 
 `docker stop any-rag` stops it.
 
-`--insecure` is acceptable here only because the port is published on loopback. For anything shared, set `auth.oidc.issuer` and `server.public_url` instead ([OIDC guide](../guides/oidc-and-access.md)) and put TLS in front. Then use the [remote client](remote-client.md) against it.
+Both compose and the Docker command run with `--insecure`, so there is no authentication; that is acceptable only because the port is published on loopback. For anything shared, set `auth.oidc.issuer` and `server.public_url` instead ([OIDC guide](../guides/oidc-and-access.md)) and put TLS in front. Then use the [remote client](remote-client.md) against it.
 
 Next: [step 5, a laptop and a server in step](../guides/sync.md).
