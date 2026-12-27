@@ -27,7 +27,7 @@ Each hit prints a score, `collection/path:first-last` line range and snippet. Us
 
 ## Layered config
 
-The config above is `examples/local-cli/.any-rag/config.yaml`, found by discovery: any-rag merges the user-level file and every `.any-rag/config.yaml` from `$HOME` down to the working directory, so a project file can add or override just a few keys. Add a collection from a second file and check the merged result (`config show` lists the merged files on stderr):
+The config above is [`examples/local-cli/.any-rag/config.yaml`](../../examples/local-cli/.any-rag/config.yaml), found by discovery: any-rag merges the user-level file, every `.any-rag/config.yaml` and `.any-rag/*.config.yaml` from `$HOME` down to the working directory, `$ANY_RAG_DIR`, then `--config` or `$ANY_RAG_CONFIG`, so a project file can add or override just a few keys. Add a collection from a second file and check the merged result (`config show` lists the merged files on stderr):
 
 ```sh ci
 cat > .any-rag/extra.config.yaml <<'YAML'

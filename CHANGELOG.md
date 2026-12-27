@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Documentation: one page per way to run. The local CLI, MCP stdio, MCP HTTP, remote client and compose pages of `docs/running/` are merged into the matching `docs/quickstart/` pages.
 - Documentation: new README, `docs/README.md` with a numbered path from one folder to Kubernetes, a page on links, a limits page, and `scripts/check-docs.sh`. The MCP tool lists name every tool; version numbers in the install and Kubernetes pages are current. Concepts are in learning order, and a new page, `docs/access.md`, explains access and tenants.
 - The v0.1.0 acceptance checklist (`docs/release/`) is removed; read it at tag `v0.28.2` if needed.
 
