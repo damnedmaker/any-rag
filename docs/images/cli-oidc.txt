@@ -1,0 +1,18 @@
+$ curl -s -i http://127.0.0.1:7981/api/v1/collections | grep -iE '^(HTTP|WWW-Authenticate)' | tr -d '\r'
+curl -s http://127.0.0.1:7981/.well-known/oauth-protected-resource | jq .
+HTTP/1.1 401 Unauthorized
+Www-Authenticate: Bearer resource_metadata="http://127.0.0.1:7981/.well-known/oauth-protected-resource", scope="openid profile email"
+{
+  "resource": "http://127.0.0.1:7981",
+  "authorization_servers": [
+    "http://127.0.0.1:7980"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "scopes_supported": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}

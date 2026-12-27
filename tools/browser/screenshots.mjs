@@ -6,7 +6,9 @@
 // of words that must not be pictured, one per line.
 import { chromium } from "playwright-core";
 import { execFileSync, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -156,6 +158,78 @@ const keep = (name, data) => {
   files.push([name, data]);
 };
 
+// Step 5 (sync) and step 6 (logins) of the path need a server of their own: each
+// gets a `serve` on loopback with its own database.
+const servers = [];
+async function serve(port, args, extra = {}) {
+  const p = spawn(path.join(dir, "bin", "any-rag"), ["serve", "--listen", `127.0.0.1:${port}`, ...args],
+    { env: { ...env, ANY_RAG_VIEWS__LISTEN: "127.0.0.1:0", ...extra }, cwd: demo, stdio: ["ignore", "ignore", "inherit"] });
+  servers.push(p);
+  for (let i = 0; ; i++) {
+    if (p.exitCode !== null || i === 300) throw new Error(`serve on ${port} not ready`);
+    try { if ((await fetch(`http://127.0.0.1:${port}/readyz`)).ok) return p; } catch { /* not yet */ }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
+function terminal(name, command) {
+  const output = run(command);
+  if (!output) throw new Error(`${name} printed nothing`);
+  const text = `$ ${command}\n${output}\n`;
+  checkWords(name, text);
+  keep(`${name}.svg`, Buffer.from(svg(command, output)));
+  keep(`${name}.txt`, Buffer.from(text));
+}
+
+async function syncShot() {
+  const server = path.join(dir, "server.yaml");
+  writeFileSync(server, readFileSync(path.join(demo, ".any-rag", "config.yaml"), "utf8")
+    .replace(path.join(dir, "data.db"), path.join(dir, "server.db")) + "server:\n  roles: [api, worker]\n");
+  await serve(7979, ["--config", server]);
+  const push = "any-rag push --collection help --remote http://127.0.0.1:7979";
+  run(push);
+  // The same document is edited on the server and here.
+  for (const [where, config, line] of [["edited", ` --config ${server}`, "Edited on the server."], ["help", "", "Edited on the laptop."]]) {
+    mkdirSync(path.join(demo, where), { recursive: true });
+    writeFileSync(path.join(demo, where, "shipping.md"), `${documents["help/shipping.md"]}\n${line}\n`);
+    run(`any-rag${config} ingest ${where} --collection help`);
+  }
+  terminal("cli-sync", [
+    `${push} || echo "exit status $?"`,
+    `${push} --force`,
+  ].join("\n"));
+}
+
+// A stand-in for the identity provider: any-rag reads only its discovery
+// document at start. No token is issued.
+async function oidcShot() {
+  const issuer = "http://127.0.0.1:7980";
+  const stub = createServer((req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(req.url === "/jwks.json" ? { keys: [] } : {
+      issuer, jwks_uri: `${issuer}/jwks.json`, authorization_endpoint: `${issuer}/auth`,
+      token_endpoint: `${issuer}/token`, id_token_signing_alg_values_supported: ["RS256"],
+    }));
+  });
+  await new Promise((r) => stub.listen(7980, "127.0.0.1", r));
+  try {
+    await serve(7981, [], {
+      ANY_RAG_DATABASE__URL: `file:${path.join(dir, "oidc.db")}`,
+      ANY_RAG_AUTH__OIDC__ISSUER: issuer,
+      ANY_RAG_AUTH__OIDC__AUDIENCE: "any-rag",
+      ANY_RAG_AUTH__OIDC__CLIENT_ID: "any-rag",
+      ANY_RAG_SERVER__PUBLIC_URL: "http://127.0.0.1:7981",
+      ANY_RAG_UI__SESSION_KEY: randomBytes(32).toString("base64"),
+    });
+    terminal("cli-oidc", [
+      "curl -s -i http://127.0.0.1:7981/api/v1/collections | grep -iE '^(HTTP|WWW-Authenticate)' | tr -d '\\r'",
+      "curl -s http://127.0.0.1:7981/.well-known/oauth-protected-resource | jq .",
+    ].join("\n"));
+  } finally {
+    stub.close();
+  }
+}
+
 // name, route, and an element that shows the page has its content.
 const shots = [
   ["search", "/search?q=refund+after+the+parcel+arrives", ".hit"],
@@ -169,14 +243,9 @@ let srv, browser;
 try {
   run("any-rag models pull");
   run("any-rag ingest handbook --collection handbook");
-  for (const [name, command] of terminals) {
-    const output = run(command);
-    if (!output) throw new Error(`${name} printed nothing`);
-    const text = `$ ${command}\n${output}\n`;
-    checkWords(name, text);
-    keep(`${name}.svg`, Buffer.from(svg(command, output)));
-    keep(`${name}.txt`, Buffer.from(text));
-  }
+  for (const [name, command] of terminals) terminal(name, command);
+  // After them, as the sync edits a document.
+  await oidcShot();
 
   const port = await new Promise((res, rej) => {
     const s = net.createServer();
@@ -204,6 +273,7 @@ try {
     checkChunks(name, png);
     keep(`${name}.png`, png);
   }
+  await syncShot();
   // Write only when every picture passed.
   const taken = files.map(([name]) => name).sort().join(" ");
   if (taken !== [...names].sort().join(" ")) throw new Error(`pictures.txt does not list what was taken: ${taken}`);
@@ -216,5 +286,6 @@ try {
 } finally {
   if (browser) await browser.close();
   srv?.kill();
+  for (const p of servers) p.kill();
   rmSync(dir, { recursive: true, force: true });
 }

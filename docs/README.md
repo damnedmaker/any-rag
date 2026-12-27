@@ -12,6 +12,8 @@ Read in this order. Each step adds one idea to an earlier one.
 6. [Logins and tenants](guides/oidc-and-access.md)
 7. [Kubernetes](running/kubernetes.md)
 
+![Search with hits in the web UI](images/search.png)
+
 ## Further
 
 Ideas and limits:

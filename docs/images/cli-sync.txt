@@ -1,0 +1,6 @@
+$ any-rag push --collection help --remote http://127.0.0.1:7979 || echo "exit status $?"
+any-rag push --collection help --remote http://127.0.0.1:7979 --force
+pushed help: applied 0, skipped 0, conflicts 1, forbidden 0, reembed 0, removed 0
+conflict shipping.md
+exit status 1
+pushed help: applied 1, skipped 0, conflicts 0, forbidden 0, reembed 0, removed 0

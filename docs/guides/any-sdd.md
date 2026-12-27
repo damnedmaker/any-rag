@@ -39,8 +39,8 @@ Ingest merges meta: a key set on an earlier push stays unless a later push sends
 
 any-sdd removes documents itself, with `DELETE /api/v1/collections/<collection>/documents/<path>`. The service account therefore needs the write rule on `specs/**` (the example below has it).
 
-- A spec in status `archived` is removed from the collection: all its documents are deleted, none is uploaded.
-- On every push of a live spec, any-sdd lists the documents tagged `sdd_spec=<name>` under `specs/<name>/` and deletes those the fresh render did not produce: a deleted card, a removed research topic or custom kind, a task that is gone, a file of an older layout.
+- A spec in status `archived` is pushed like any other, with its status shown, so it stays searchable.
+- On every push of a spec, any-sdd lists the documents tagged `sdd_spec=<name>` under `specs/<name>/` and deletes those the fresh render did not produce: a deleted card, a removed research topic or custom kind, a task that is gone, a file of an older layout.
 - After an upgrade of any-sdd that changes the layout, run `any-sdd rag push --all` once per tenant; it re-renders every spec regardless of the cursor and prunes the old files.
 
 ## 1. Create the collection

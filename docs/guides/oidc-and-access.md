@@ -62,6 +62,31 @@ test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer not.a.j
 curl -sf http://127.0.0.1:7981/.well-known/oauth-protected-resource | grep -q 127.0.0.1:7980
 ```
 
+A server set to a stand-in issuer on loopback refuses a request without a token and says where to log in:
+
+![A request without a token is answered 401 with the address of the resource metadata, which names the identity provider](../images/cli-oidc.svg)
+
+```text
+$ curl -s -i http://127.0.0.1:7981/api/v1/collections | grep -iE '^(HTTP|WWW-Authenticate)' | tr -d '\r'
+curl -s http://127.0.0.1:7981/.well-known/oauth-protected-resource | jq .
+HTTP/1.1 401 Unauthorized
+Www-Authenticate: Bearer resource_metadata="http://127.0.0.1:7981/.well-known/oauth-protected-resource", scope="openid profile email"
+{
+  "resource": "http://127.0.0.1:7981",
+  "authorization_servers": [
+    "http://127.0.0.1:7980"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "scopes_supported": [
+    "openid",
+    "profile",
+    "email"
+  ]
+}
+```
+
 How long a web login lasts is decided by the identity provider (its SSO session and idle times); any-rag has no session lifetime setting, keeps the refresh token in its database and renews on use, see [the web UI](../running/web-ui.md).
 
 The session key above is generated for the test; use a random secret from your secret store. For the client side see the [remote client quickstart](../quickstart/remote-client.md).
