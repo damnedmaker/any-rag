@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -46,6 +47,7 @@ type Engine struct {
 	cfg       *config.Config
 	mu        sync.Mutex
 	known     map[rag.TenantID]bool
+	allStamps bool                       // see WithAllTenantRestamp
 	suspects  map[string]map[string]bool // chunk hashes of the last failed request per tenant/collection
 	slotsMu   sync.Mutex
 	slots     map[string]chan struct{} // searches in flight per subject
@@ -61,6 +63,7 @@ type options struct {
 	wrapStore func(store.Store) store.Store
 	metrics   *metrics.Metrics
 	noRecon   bool
+	allStamps bool
 	spoolDir  string
 	sleep     func(context.Context, time.Duration) error
 }
@@ -70,6 +73,14 @@ type options struct {
 // fresh store opened with it is empty.
 func WithoutReconcile() Option {
 	return func(o *options) { o.noRecon = true }
+}
+
+// WithAllTenantRestamp makes the stale-ACL check cover every tenant in the
+// database, also those from a token claim, and makes Run run it at start. It is
+// for the server that owns the database's access rules: with another config it
+// would restamp other tenants' documents by the wrong rules.
+func WithAllTenantRestamp() Option {
+	return func(o *options) { o.allStamps = true }
 }
 
 // WithSpoolDir sets where AdminExport spools table data before writing the
@@ -146,7 +157,7 @@ func New(ctx context.Context, cfg *config.Config, opts ...Option) (*Engine, erro
 	}
 	e := &Engine{st: st, rules: rules, embedders: reg, spaces: map[rag.SpaceID]gated{}, suspects: map[string]map[string]bool{}, slots: map[string]chan struct{}{}, byName: map[string]rag.SpaceID{},
 		principal: resolveLocal(rules, cfg),
-		retention: cfg.Sync.TombstoneRetention, metrics: o.metrics, spoolDir: o.spoolDir, sleep: o.sleep, fields: metaFields(cfg.Meta), cfg: cfg, known: map[rag.TenantID]bool{}}
+		retention: cfg.Sync.TombstoneRetention, metrics: o.metrics, spoolDir: o.spoolDir, sleep: o.sleep, fields: metaFields(cfg.Meta), cfg: cfg, known: map[rag.TenantID]bool{}, allStamps: o.allStamps}
 	handlers := map[rag.JobKind]queue.Handler{
 		rag.JobEmbedDocument:     e.embedHandler,
 		rag.JobReembedCollection: e.embedHandler,
@@ -241,17 +252,16 @@ func (e *Engine) prepareTenant(ctx context.Context, t rag.TenantID) error {
 	return nil
 }
 
-// EnqueueStale re-checks every prepared tenant for documents stamped with
-// other rules than this engine's. A rolling update can leave the restamp job
-// this engine queued to the old pod's worker, which completes it as a no-op;
+// EnqueueStale queues a restamp for every prepared tenant, or with
+// WithAllTenantRestamp every tenant in the database, holding documents stamped
+// with other rules than this engine's. A rolling update can leave the restamp
+// job this engine queued to the old pod's worker, which completes it as a no-op;
 // the check queues it again until the documents carry this engine's hash.
 func (e *Engine) EnqueueStale(ctx context.Context) error {
-	e.mu.Lock()
-	tenants := make([]rag.TenantID, 0, len(e.known))
-	for t := range e.known {
-		tenants = append(tenants, t)
+	tenants, err := e.staleCheckTenants(ctx)
+	if err != nil {
+		return err
 	}
-	e.mu.Unlock()
 	var errs []error
 	for _, t := range tenants {
 		if _, _, err := EnqueueRestamp(ctx, e.st, e.rules.For(t), system(t)); err != nil {
@@ -259,6 +269,15 @@ func (e *Engine) EnqueueStale(ctx context.Context) error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+func (e *Engine) staleCheckTenants(ctx context.Context) ([]rag.TenantID, error) {
+	if e.allStamps {
+		return e.st.Tenants(ctx)
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return slices.Collect(maps.Keys(e.known)), nil
 }
 
 func (e *Engine) SetTenants(ctx context.Context, tenants []config.TenantConfig) error {
@@ -410,9 +429,17 @@ func (e *Engine) Drain(ctx context.Context) error { return e.worker.Drain(ctx) }
 // Run is the service-mode worker: n loops that reap, drain and wait for a
 // wake-up until ctx is done.
 // It also queues the tombstone GC every gcEvery and the stale-ACL check every
-// restampEvery.
+// restampEvery; with WithAllTenantRestamp the check also runs at start.
 func (e *Engine) Run(ctx context.Context, n int) error {
 	go func() {
+		checkACL := func() {
+			if err := e.EnqueueStale(ctx); err != nil && ctx.Err() == nil {
+				slog.Warn("queue acl restamp", "error", err)
+			}
+		}
+		if e.allStamps {
+			checkACL()
+		}
 		gc := time.NewTicker(gcEvery)
 		defer gc.Stop()
 		restamp := time.NewTicker(restampEvery)
@@ -426,9 +453,7 @@ func (e *Engine) Run(ctx context.Context, n int) error {
 					slog.Warn("queue tombstone gc", "error", err)
 				}
 			case <-restamp.C:
-				if err := e.EnqueueStale(ctx); err != nil && ctx.Err() == nil {
-					slog.Warn("queue acl restamp", "error", err)
-				}
+				checkACL()
 			}
 		}
 	}()

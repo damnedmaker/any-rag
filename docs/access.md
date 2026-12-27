@@ -39,19 +39,15 @@ Access rules match a collection and a path. The first matching rule wins and nam
 | Create and delete collections | a group in `access.admins` |
 | Everything in the tenant, rules or not | a group in `access.admins` |
 
-A document that no rule matches is hidden from everyone but admins. The groups are stamped on each document when it is written. After a rule change a background job stamps again, and the old groups apply until it finishes. Not every tenant gets that job, see [below](#rule-changes-and-claim-tenants). A tenant with its own `access` block uses that block in place of the global one.
+A document that no rule matches is hidden from everyone but admins. The groups are stamped on each document when it is written. After a rule change a background job stamps again, and the old groups apply until it finishes. A tenant with its own `access` block uses that block in place of the global one.
 
 A [full backup](guides/admin-backup.md) holds every tenant. It is a local command only, with no HTTP endpoint.
 
-## Rule changes and claim tenants
+## Rule changes
 
-A server queues the stamping job only for `tenancy.default_tenant`, the tenants in `tenancy.tenants` and the tenants from `tenancy.feed`. **A tenant that comes from a token claim is skipped**: after a rule change, also after restarts, its documents keep the old groups, so a group you removed still reads them. Writing the same content again does not stamp it either; changed content does.
+`any-rag serve` with the `worker` role queues the stamping job for every tenant in the database, also those that come from a token claim: when it starts and then every minute. Until the job is done, the old groups apply. `any-rag jobs list` shows the `restamp_acl` job of a tenant.
 
-After each rule change, once all servers run the new rules, run this for every such tenant, with the server's config and database and without `ANY_RAG_TENANT`:
-
-    ANY_RAG_TENANCY__DEFAULT_TENANT=<tenant> any-rag whoami
-
-It queues the job for that tenant, and a server worker runs it. It also creates the configured collections there. `any-rag jobs list`, with the same variable, shows when `restamp_acl` is `done`.
+Every server that uses the same database needs the same `access` and `tenancy.tenants` config, or they stamp each other's documents back and forth. Other commands, `any-rag mcp` and `any-rag ui` included, stamp only `tenancy.default_tenant` and the tenants in `tenancy.tenants`.
 
 ## What is not protected
 
