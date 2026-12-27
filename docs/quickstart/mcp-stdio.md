@@ -25,6 +25,19 @@ printf '%s\n' \
   any-rag mcp --config .any-rag/config.yaml 2>/dev/null | grep '"structuredContent":{"hits":\[{.*"path":"hello.md"'
 ```
 
+The same exchange on a small demo shop, printing the collection, path and heading of each hit:
+
+![Terminal: an MCP search call for free delivery over stdio and the headings of its hits](../images/mcp-search.svg)
+
+```text
+$ printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"demo","version":"0"}}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search","arguments":{"query":"free delivery","collections":["help"]}}}' |
+  any-rag mcp 2>/dev/null |
+  jq -r 'select(.id == 2).result.structuredContent.hits[] | "\(.collection)/\(.path)\t\(.heading_path)"'
+```
+
 The config is [`examples/mcp-stdio/.any-rag/config.yaml`](../../examples/mcp-stdio/.any-rag/config.yaml). To use it from an MCP client, register the server as in [`examples/mcp-stdio/mcp.json`](../../examples/mcp-stdio/mcp.json) (set the absolute config path). With `remote.url` set, the same command proxies every tool call to the remote; see [remote client](remote-client.md). With a remote, `mcp` starts even without a valid login: each tool call then answers `login required: run 'any-rag login'`, and once you have logged in again the next call works without restarting the MCP client; the server instructions are sent once when a client connects, so they stay empty until the next start even after a new login, and a static `remote.token` the remote refuses no longer stops the start (calls just fail); the token is refreshed on use for as long as the session lives.
 
 ## Long answers and replacing

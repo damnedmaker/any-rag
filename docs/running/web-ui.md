@@ -11,9 +11,29 @@ Pages for collections, Markdown upload, search with highlighted snippets and a v
 - Logout (a POST with the CSRF token) revokes the refresh token, deletes the session and sends the browser to the identity provider's end session endpoint with `id_token_hint`, through a small page of this site that navigates there (a form POST redirected to another origin is blocked by `form-action 'self'`).
 - A POST whose session has ended (a form left open) answers a 401 page, and one whose renewal is failing answers a 503 page; both say nothing was saved, are sent `Cache-Control: private, no-store` and echo nothing. The only POST form in the UI is the collection upload: the page tells you to choose the file again. The body is never read, and never parsed before the request is authenticated. The 401 page has a link that signs in in a new tab; the 503 page says the sign-in is kept. An ended session never authenticates anything.
 
+The pages below show a small demo shop.
+
+Collections:
+
+![Web UI: the collections help and handbook with their document counts](../images/collections.png)
+
+Search:
+
+![Web UI: search results with highlighted words and a via line per hit](../images/search.png)
+
+One document:
+
+![Web UI: help/returns.md as numbered Markdown source](../images/document.png)
+
+Jobs:
+
+![Web UI: the list of embedding jobs](../images/jobs.png)
+
 A user granted several tenants (`tenancy.tenants`) picks one at the top of the sidebar, like a Keycloak realm: the choice scopes every page and applies as soon as it is selected. It is kept in a cookie sealed to the login's subject, so it survives a new sign-in of the same person and is ignored for another. One who has chosen none (and has no `tenancy.default_tenant` among them) gets a page with a button per tenant on GET instead of a 403; POST, API and MCP requests stay 403 until one is chosen.
 
 The graph is drawn by cytoscape.js with the fcose force layout (layout-base, cose-base and cytoscape-fcose), all vendored under `internal/web/static`, so the strict CSP is unchanged and no external script loads. Nodes are colored by collection, or by top folder when the graph holds one collection, and the legend hides or shows a group. Labels are file names; the best linked documents are labelled first and more labels appear as you zoom in. Pink edges join semantically similar documents: each document's three nearest others among the drawn ones by the cosine of their best pair of windows, at least 0.52, within one embedding space (`POST /api/v1/graph/similar`); the semantic links box hides them. Hover a node for its full path and its edge labels; click it to fade everything outside its neighbourhood and open a details panel with its links, its semantic neighbours with scores, its meta and a preview of its Markdown; double-click opens the document. The toolbar filters by collection, picks the map size (top 50, 100 or 200), finds nodes by name, and can show all labels, hide unlinked documents, fit and re-run the layout.
+
+![Web UI: the graph map of the linked help and handbook documents](../images/graph.png)
 
 ```sh ci
 cd examples/web-ui

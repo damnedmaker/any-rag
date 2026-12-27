@@ -40,7 +40,7 @@ SERVER_BIN="$bin" EXAMPLE_DIR="$OLDPWD/examples/web-ui" node density.mjs
 """
 
 [tasks."docs:screenshots:web"]
-description = "Take the web UI, CLI and MCP pictures (dist/web-screenshots) from a seeded local demo; needs chromium from playwright-core install"
+description = "Take the web UI, CLI and MCP pictures (docs/images, copy in dist/web-screenshots) from a seeded local demo; needs chromium from playwright-core install"
 run = """
 set -eu
 # The denylist path is relative to where the task was started: resolve it first.

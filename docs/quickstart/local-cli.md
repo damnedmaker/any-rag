@@ -25,6 +25,20 @@ any-rag jobs list
 
 Each hit prints a score, `collection/path:first-last` line range and snippet. Use `-o json` for scripts, `--methods lexical` to skip the vector side, and `any-rag get notes/hello.md` for a document's metadata.
 
+Ingest and search as they look on a small demo shop:
+
+![Terminal: ingesting the folder help into the collection help](../images/cli-ingest.svg)
+
+```text
+$ any-rag ingest help --collection help
+```
+
+![Terminal: a search about getting money back prints three hits with score, path, line range and snippet](../images/cli-search.svg)
+
+```text
+$ any-rag search "when do I get my money back" --collection help --k 3
+```
+
 ## Layered config
 
 The config above is [`examples/local-cli/.any-rag/config.yaml`](../../examples/local-cli/.any-rag/config.yaml), found by discovery: any-rag merges the user-level file, every `.any-rag/config.yaml` and `.any-rag/*.config.yaml` from `$HOME` down to the working directory, `$ANY_RAG_DIR`, then `--config` or `$ANY_RAG_CONFIG`, so a project file can add or override just a few keys. Add a collection from a second file and check the merged result (`config show` lists the merged files on stderr):
