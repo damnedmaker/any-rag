@@ -107,11 +107,12 @@ func stubConfig(db config.Database, model string) config.Config {
 	return cfg
 }
 
-func open(t *testing.T, cfg config.Config, embedded *atomic.Int64) *engine.Engine {
+func open(t *testing.T, cfg config.Config, embedded *atomic.Int64, opts ...engine.Option) *engine.Engine {
 	t.Helper()
-	e, err := engine.New(context.Background(), &cfg, engine.WithLocalFactory(func(c config.Embedder) (embed.Embedder, error) {
+	opts = append(opts, engine.WithLocalFactory(func(c config.Embedder) (embed.Embedder, error) {
 		return stub{model: c.Model, embedded: embedded}, nil
 	}))
+	e, err := engine.New(context.Background(), &cfg, opts...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -375,6 +376,86 @@ func TestRollingUpdateRestampIsRequeuedWhenOldWorkerSwallowsIt(t *testing.T) {
 	}
 	if _, err := newPod.GetDocument(ctx, reader, ref, rag.GetOptions{}); err != nil {
 		t.Fatalf("new group cannot read after the periodic check: %v", err)
+	}
+}
+
+// claimTenantWithChangedRules ingests as tenant acme, which is in no config
+// (as one from a token claim), with read group old and returns the config that
+// changes the group to new, and whether a group of acme reads a document.
+func claimTenantWithChangedRules(t *testing.T, db config.Database) (config.Config, func(*engine.Engine, string) error) {
+	t.Helper()
+	ctx := context.Background()
+	var n atomic.Int64
+	cfg := stubConfig(db, "a")
+	cfg.Access.Rules[0].Read = []string{"old"}
+	first := open(t, cfg, &n)
+	admin := rag.Principal{Subject: "a", TenantID: "acme", Admin: true}
+	if _, err := first.CreateCollection(ctx, admin, rag.CollectionSpec{Name: "docs", Embedder: "e"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := first.Ingest(ctx, admin, rag.IngestRequest{Collection: "docs", Files: corpus, Wait: true}); err != nil {
+		t.Fatal(err)
+	}
+	_ = first.Close()
+
+	cfg.Access.Rules = []config.AccessRule{{Collection: "*", Path: "**", Read: []string{"new"}, Write: []string{"w"}}}
+	return cfg, func(e *engine.Engine, group string) error {
+		p := rag.Principal{Subject: "r", TenantID: "acme", Groups: []string{group}}
+		_, err := e.GetDocument(ctx, p, rag.DocRef{Collection: "docs", Path: "cats.md"}, rag.GetOptions{})
+		return err
+	}
+}
+
+// run starts the service-mode worker and returns what stops it.
+func run(e *engine.Engine) (stop func()) {
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { defer close(done); _ = e.Run(ctx, 1) }()
+	return func() { cancel(); <-done }
+}
+
+func TestServiceModeRestampsClaimTenants(t *testing.T) {
+	for dialect, database := range databases(t) {
+		t.Run(dialect, func(t *testing.T) {
+			cfg, get := claimTenantWithChangedRules(t, database(t))
+			var n atomic.Int64
+			e := open(t, cfg, &n, engine.WithAllTenantRestamp())
+			defer run(e)()
+
+			for deadline := time.Now().Add(10 * time.Second); get(e, "new") != nil; time.Sleep(10 * time.Millisecond) {
+				if time.Now().After(deadline) {
+					t.Fatalf("new group still cannot read: %v", get(e, "new"))
+				}
+			}
+			if err := get(e, "old"); !errors.Is(err, rag.ErrNotFound) {
+				t.Fatalf("removed group still reads: %v", err)
+			}
+		})
+	}
+}
+
+// mcp and ui run the worker without the option, on a config that need not be
+// the server's: they leave the stamps of tenants they do not know.
+func TestRunWithoutAllTenantRestampLeavesUnknownTenantsAlone(t *testing.T) {
+	for dialect, database := range databases(t) {
+		t.Run(dialect, func(t *testing.T) {
+			ctx := context.Background()
+			cfg, get := claimTenantWithChangedRules(t, database(t))
+			var n atomic.Int64
+			e := open(t, cfg, &n)
+			stop := run(e)
+			err := e.EnqueueStale(ctx) // the periodic check of Run
+			stop()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := e.Drain(ctx); err != nil {
+				t.Fatal(err)
+			}
+			if err := get(e, "old"); err != nil {
+				t.Fatalf("unknown tenant was restamped: %v", err)
+			}
+		})
 	}
 }
 
