@@ -1,0 +1,8 @@
+$ any-rag link help/returns.md help/shipping.md
+any-rag link help/payments.md help/returns.md --relation see_also
+any-rag link handbook/packing.md help/returns.md --relation builds_on
+any-rag link handbook/support.md help/shipping.md --relation builds_on
+linked help/returns.md -[relates_to]-> help/shipping.md	
+linked help/payments.md -[see_also]-> help/returns.md	
+linked handbook/packing.md -[builds_on]-> help/returns.md	
+linked handbook/support.md -[builds_on]-> help/shipping.md

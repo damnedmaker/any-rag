@@ -24,18 +24,34 @@ $ any-rag link help/returns.md help/shipping.md
 any-rag link help/payments.md help/returns.md --relation see_also
 any-rag link handbook/packing.md help/returns.md --relation builds_on
 any-rag link handbook/support.md help/shipping.md --relation builds_on
+linked help/returns.md -[relates_to]-> help/shipping.md	
+linked help/payments.md -[see_also]-> help/returns.md	
+linked handbook/packing.md -[builds_on]-> help/returns.md	
+linked handbook/support.md -[builds_on]-> help/shipping.md
 ```
 
 ![Terminal: the links of help/returns.md in both directions](../images/cli-links.svg)
 
 ```text
 $ any-rag links help/returns.md
+handbook/packing.md -[builds_on]-> help/returns.md	manual
+help/payments.md -[see_also]-> help/returns.md	manual
+help/returns.md -[relates_to]-> help/shipping.md	manual
 ```
 
 ![Terminal: the graph of the most linked documents](../images/cli-graph.svg)
 
 ```text
 $ any-rag graph
+3	help/returns.md
+2	help/shipping.md
+1	handbook/packing.md
+1	handbook/support.md
+1	help/payments.md
+handbook/packing.md -[builds_on]-> help/returns.md	manual
+handbook/support.md -[builds_on]-> help/shipping.md	manual
+help/payments.md -[see_also]-> help/returns.md	manual
+help/returns.md -[relates_to]-> help/shipping.md	manual
 ```
 
 Next: [step 4, run it as a service](service.md).

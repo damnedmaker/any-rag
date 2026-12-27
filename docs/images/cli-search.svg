@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1508" height="104" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14">
+<rect width="100%" height="100%" rx="8" fill="#0a0f10"/>
+<text x="16" y="30" fill="#9ccfd6" xml:space="preserve">$ any-rag search "when do I get my money back" --collection help --k 3</text>
+<text x="16" y="50" fill="#dde7e9" xml:space="preserve">0.0328    help/returns.md:9-9    The refund goes back to the card you paid with, within five working days after the parcel arrives. Shipping costs are not refunded.</text>
+<text x="16" y="70" fill="#dde7e9" xml:space="preserve">0.0320    help/payments.md:9-9    A gift card can pay for the whole order or a part of it. A refund of such an order goes back to the card.</text>
+<text x="16" y="90" fill="#dde7e9" xml:space="preserve">0.0161    help/returns.md:5-5    Ask for a return within 30 days of delivery. Print the label from your order page and drop the parcel at any pickup point.</text>
+</svg>

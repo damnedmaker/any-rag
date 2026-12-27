@@ -31,12 +31,16 @@ Ingest and search as they look on a small demo shop:
 
 ```text
 $ any-rag ingest help --collection help
+ingested 3 files into help, 1 jobs
 ```
 
 ![Terminal: a search about getting money back prints three hits with score, path, line range and snippet](../images/cli-search.svg)
 
 ```text
 $ any-rag search "when do I get my money back" --collection help --k 3
+0.0328	help/returns.md:9-9	The refund goes back to the card you paid with, within five working days after the parcel arrives. Shipping costs are not refunded.
+0.0320	help/payments.md:9-9	A gift card can pay for the whole order or a part of it. A refund of such an order goes back to the card.
+0.0161	help/returns.md:5-5	Ask for a return within 30 days of delivery. Print the label from your order page and drop the parcel at any pickup point.
 ```
 
 ## Layered config

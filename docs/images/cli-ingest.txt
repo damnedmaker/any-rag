@@ -1,0 +1,2 @@
+$ any-rag ingest help --collection help
+ingested 3 files into help, 1 jobs

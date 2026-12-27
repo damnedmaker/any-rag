@@ -15,7 +15,7 @@ The pages below show a small demo shop.
 
 Collections:
 
-![Web UI: the collections help and handbook with their document counts](../images/collections.png)
+![Web UI: the collections handbook and help with their full-text language and creation time](../images/collections.png)
 
 Search:
 
@@ -27,7 +27,7 @@ One document:
 
 Jobs:
 
-![Web UI: the list of embedding jobs](../images/jobs.png)
+![Web UI: the list of background jobs with kind, status and attempts, all done](../images/jobs.png)
 
 A user granted several tenants (`tenancy.tenants`) picks one at the top of the sidebar, like a Keycloak realm: the choice scopes every page and applies as soon as it is selected. It is kept in a cookie sealed to the login's subject, so it survives a new sign-in of the same person and is ignored for another. One who has chosen none (and has no `tenancy.default_tenant` among them) gets a page with a button per tenant on GET instead of a 403; POST, API and MCP requests stay 403 until one is chosen.
 

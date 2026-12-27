@@ -36,6 +36,12 @@ $ printf '%s\n' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search","arguments":{"query":"free delivery","collections":["help"]}}}' |
   any-rag mcp 2>/dev/null |
   jq -r 'select(.id == 2).result.structuredContent.hits[] | "\(.collection)/\(.path)\t\(.heading_path)"'
+help/shipping.md	Shipping > Shipping cost
+help/returns.md	Returns > How to return an order
+help/shipping.md	Shipping > Delivery times
+help/payments.md	Payments > Cards
+help/returns.md	Returns > Refunds
+help/payments.md	Payments > Gift cards
 ```
 
 The config is [`examples/mcp-stdio/.any-rag/config.yaml`](../../examples/mcp-stdio/.any-rag/config.yaml). To use it from an MCP client, register the server as in [`examples/mcp-stdio/mcp.json`](../../examples/mcp-stdio/mcp.json) (set the absolute config path). With `remote.url` set, the same command proxies every tool call to the remote; see [remote client](remote-client.md). With a remote, `mcp` starts even without a valid login: each tool call then answers `login required: run 'any-rag login'`, and once you have logged in again the next call works without restarting the MCP client; the server instructions are sent once when a client connects, so they stay empty until the next start even after a new login, and a static `remote.token` the remote refuses no longer stops the start (calls just fail); the token is refreshed on use for as long as the session lives.

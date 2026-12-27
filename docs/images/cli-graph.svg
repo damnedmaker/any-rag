@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="581" height="224" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14">
+<rect width="100%" height="100%" rx="8" fill="#0a0f10"/>
+<text x="16" y="30" fill="#9ccfd6" xml:space="preserve">$ any-rag graph</text>
+<text x="16" y="50" fill="#dde7e9" xml:space="preserve">3    help/returns.md</text>
+<text x="16" y="70" fill="#dde7e9" xml:space="preserve">2    help/shipping.md</text>
+<text x="16" y="90" fill="#dde7e9" xml:space="preserve">1    handbook/packing.md</text>
+<text x="16" y="110" fill="#dde7e9" xml:space="preserve">1    handbook/support.md</text>
+<text x="16" y="130" fill="#dde7e9" xml:space="preserve">1    help/payments.md</text>
+<text x="16" y="150" fill="#dde7e9" xml:space="preserve">handbook/packing.md -[builds_on]-&gt; help/returns.md    manual</text>
+<text x="16" y="170" fill="#dde7e9" xml:space="preserve">handbook/support.md -[builds_on]-&gt; help/shipping.md    manual</text>
+<text x="16" y="190" fill="#dde7e9" xml:space="preserve">help/payments.md -[see_also]-&gt; help/returns.md    manual</text>
+<text x="16" y="210" fill="#dde7e9" xml:space="preserve">help/returns.md -[relates_to]-&gt; help/shipping.md    manual</text>
+</svg>
