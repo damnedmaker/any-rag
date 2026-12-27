@@ -124,6 +124,24 @@ func (s *Store) EnsureTenant(ctx context.Context, id rag.TenantID) error {
 	return err
 }
 
+// Tenants lists every tenant.
+func (s *Store) Tenants(ctx context.Context) ([]rag.TenantID, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT id FROM tenants ORDER BY id")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var out []rag.TenantID
+	for rows.Next() {
+		var id rag.TenantID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}
+
 // RegisterSpace records the space, ensures its HNSW index and returns its id.
 func (s *Store) RegisterSpace(ctx context.Context, sp embed.Space, maxTokens int) (rag.SpaceID, error) {
 	var id rag.SpaceID

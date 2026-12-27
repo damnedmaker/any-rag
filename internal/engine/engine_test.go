@@ -378,6 +378,49 @@ func TestRollingUpdateRestampIsRequeuedWhenOldWorkerSwallowsIt(t *testing.T) {
 	}
 }
 
+// A tenant from a token claim is in no config, only in the database.
+func TestServiceModeRestampsClaimTenants(t *testing.T) {
+	for dialect, database := range databases(t) {
+		t.Run(dialect, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			var n atomic.Int64
+			cfg := stubConfig(database(t), "a")
+			cfg.Access.Rules[0].Read = []string{"old"}
+			first := open(t, cfg, &n)
+			admin := rag.Principal{Subject: "a", TenantID: "acme", Admin: true}
+			if _, err := first.CreateCollection(ctx, admin, rag.CollectionSpec{Name: "docs", Embedder: "e"}); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := first.Ingest(ctx, admin, rag.IngestRequest{Collection: "docs", Files: corpus, Wait: true}); err != nil {
+				t.Fatal(err)
+			}
+			_ = first.Close()
+
+			cfg.Access.Rules[0].Read = []string{"new"}
+			e := open(t, cfg, &n)
+			done := make(chan struct{})
+			go func() { defer close(done); _ = e.Run(ctx, 1) }()
+			defer func() { cancel(); <-done }()
+
+			ref := rag.DocRef{Collection: "docs", Path: "cats.md"}
+			get := func(group string) error {
+				p := rag.Principal{Subject: "r", TenantID: "acme", Groups: []string{group}}
+				_, err := e.GetDocument(ctx, p, ref, rag.GetOptions{})
+				return err
+			}
+			for deadline := time.Now().Add(10 * time.Second); get("new") != nil; time.Sleep(10 * time.Millisecond) {
+				if time.Now().After(deadline) {
+					t.Fatalf("new group still cannot read: %v", get("new"))
+				}
+			}
+			if err := get("old"); !errors.Is(err, rag.ErrNotFound) {
+				t.Fatalf("removed group still reads: %v", err)
+			}
+		})
+	}
+}
+
 func TestLocalPrincipalComesFromConfig(t *testing.T) {
 	cases := []struct {
 		name             string

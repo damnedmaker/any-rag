@@ -186,6 +186,8 @@ type Store interface {
 	InstanceID(ctx context.Context) (rag.InstanceID, error)
 	// EnsureTenant creates the tenant when it does not exist yet.
 	EnsureTenant(ctx context.Context, id rag.TenantID) error
+	// Tenants lists every tenant in the database, also those no config names.
+	Tenants(ctx context.Context) ([]rag.TenantID, error)
 	// RegisterSpace records an embedding space (idempotent by space key),
 	// ensures its vector index and returns its id, to be passed to
 	// CreateCollection.

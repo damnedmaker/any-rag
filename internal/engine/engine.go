@@ -241,17 +241,17 @@ func (e *Engine) prepareTenant(ctx context.Context, t rag.TenantID) error {
 	return nil
 }
 
-// EnqueueStale re-checks every prepared tenant for documents stamped with
-// other rules than this engine's. A rolling update can leave the restamp job
-// this engine queued to the old pod's worker, which completes it as a no-op;
-// the check queues it again until the documents carry this engine's hash.
+// EnqueueStale queues a restamp for every tenant in the database holding
+// documents stamped with other rules than this engine's, so also for tenants
+// that come from a token claim and are in no config. A rolling update can leave
+// the restamp job this engine queued to the old pod's worker, which completes it
+// as a no-op; the check queues it again until the documents carry this
+// engine's hash.
 func (e *Engine) EnqueueStale(ctx context.Context) error {
-	e.mu.Lock()
-	tenants := make([]rag.TenantID, 0, len(e.known))
-	for t := range e.known {
-		tenants = append(tenants, t)
+	tenants, err := e.st.Tenants(ctx)
+	if err != nil {
+		return err
 	}
-	e.mu.Unlock()
 	var errs []error
 	for _, t := range tenants {
 		if _, _, err := EnqueueRestamp(ctx, e.st, e.rules.For(t), system(t)); err != nil {
@@ -409,10 +409,16 @@ func (e *Engine) Drain(ctx context.Context) error { return e.worker.Drain(ctx) }
 
 // Run is the service-mode worker: n loops that reap, drain and wait for a
 // wake-up until ctx is done.
-// It also queues the tombstone GC every gcEvery and the stale-ACL check every
-// restampEvery.
+// It also queues the tombstone GC every gcEvery, and runs the stale-ACL check at
+// start and every restampEvery.
 func (e *Engine) Run(ctx context.Context, n int) error {
 	go func() {
+		checkACL := func() {
+			if err := e.EnqueueStale(ctx); err != nil && ctx.Err() == nil {
+				slog.Warn("queue acl restamp", "error", err)
+			}
+		}
+		checkACL()
 		gc := time.NewTicker(gcEvery)
 		defer gc.Stop()
 		restamp := time.NewTicker(restampEvery)
@@ -426,9 +432,7 @@ func (e *Engine) Run(ctx context.Context, n int) error {
 					slog.Warn("queue tombstone gc", "error", err)
 				}
 			case <-restamp.C:
-				if err := e.EnqueueStale(ctx); err != nil && ctx.Err() == nil {
-					slog.Warn("queue acl restamp", "error", err)
-				}
+				checkACL()
 			}
 		}
 	}()
