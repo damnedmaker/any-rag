@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- CI: the job `web-screenshots` takes pictures of the web UI, CLI and MCP from a seeded local demo (`mise run docs:screenshots:web`) and uploads them as the artifact `web-screenshots`.
+
 ## v0.28.3 - 2026-12-27
 
 ### Security
