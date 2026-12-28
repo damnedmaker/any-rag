@@ -17,6 +17,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -86,6 +87,22 @@ func Open(ctx context.Context, path string, opts ...Option) (*Store, error) {
 		o(s)
 	}
 	return s, nil
+}
+
+// Down reverts the migrations of the database file at path after version,
+// without applying pending ones first, and returns the schema version now in
+// effect. It does not create a missing database.
+func Down(ctx context.Context, path string, version int64) (int64, error) {
+	if _, err := os.Stat(path); err != nil {
+		return 0, fmt.Errorf("open sqlite: %w", err)
+	}
+	db, err := sql.Open("sqlite", migrations.SQLiteDSN(path,
+		"_pragma=foreign_keys(1)", fmt.Sprintf("_pragma=busy_timeout(%d)", busyTimeout.Milliseconds())))
+	if err != nil {
+		return 0, fmt.Errorf("open sqlite %q: %w", path, err)
+	}
+	defer func() { _ = db.Close() }()
+	return migrations.Down(ctx, db, migrations.SQLite, version)
 }
 
 // jobsDialect claims under the single write connection (BEGIN IMMEDIATE
