@@ -32,6 +32,7 @@ Guides and more quickstarts:
 - [Receiving any-sdd specs](guides/any-sdd.md)
 - [Operations](guides/operations.md)
 - [Admin backup](guides/admin-backup.md)
+- [Migration: upgrades, and local to shared](guides/migration.md)
 - [Ways to run it](running/README.md)
 
 Examples:
