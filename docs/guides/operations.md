@@ -10,7 +10,7 @@ database:
   url: postgres://anyrag@db.example.com:5432/anyrag?sslmode=require
 ```
 
-Keep the password out of the file: set `ANY_RAG_DATABASE__URL` to the full URL from a secret. `config show` masks it. Migrations are embedded and run at startup; they are forward-only, so take a backup before upgrading. CI runs the migrations and the store tests against pgvector Postgres.
+Keep the password out of the file: set `ANY_RAG_DATABASE__URL` to the full URL from a secret. `config show` masks it. Migrations are embedded and run at startup; before an upgrade see the [migration guide](migration.md). CI runs the migrations and the store tests against pgvector Postgres.
 
 ### Limits
 
@@ -68,4 +68,4 @@ After restoring a backup, or if any of these may have leaked, rotate `ui.session
 
 ## Upgrades and security
 
-Pin the image to a version tag. Put TLS in front of `serve` and set `auth.oidc.issuer` ([OIDC guide](oidc-and-access.md)); without it only a loopback bind is allowed. Logs go to stderr (`log.format: json` for collectors) and never carry tokens.
+Pin the image to a version tag; to move to a newer one see the [migration guide](migration.md). Put TLS in front of `serve` and set `auth.oidc.issuer` ([OIDC guide](oidc-and-access.md)); without it only a loopback bind is allowed. Logs go to stderr (`log.format: json` for collectors) and never carry tokens.
