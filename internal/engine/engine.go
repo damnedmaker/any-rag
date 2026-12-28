@@ -187,13 +187,28 @@ func openStore(ctx context.Context, db config.Database) (store.Store, error) {
 	if db.Driver == "postgres" {
 		return postgres.Open(ctx, db.URL, db.MaxConnections, db.AcquireTimeout)
 	}
-	path, _, _ := strings.Cut(strings.TrimPrefix(db.URL, "file:"), "?")
+	path := sqlitePath(db.URL)
 	if dir := path[:strings.LastIndexAny(path, `/\`)+1]; dir != "" {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return nil, err
 		}
 	}
 	return sqlite.Open(ctx, path)
+}
+
+// sqlitePath is the database file a SQLite URL names.
+func sqlitePath(url string) string {
+	path, _, _ := strings.Cut(strings.TrimPrefix(url, "file:"), "?")
+	return path
+}
+
+// MigrateDown reverts the migrations of db after version, without applying
+// pending ones first, and returns the schema version now applied.
+func MigrateDown(ctx context.Context, db config.Database, version int64) (int64, error) {
+	if db.Driver == "postgres" {
+		return postgres.Down(ctx, db.URL, version)
+	}
+	return sqlite.Down(ctx, sqlitePath(db.URL), version)
 }
 
 // Migrate opens the database of db (which applies every pending migration),

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -89,6 +90,31 @@ func TestMigrateUsesTenantDatabase(t *testing.T) {
 	db := filepath.Join(home, ".local", "share", "any-rag", "tenants", "acme.db")
 	if _, err := os.Stat(db); err != nil {
 		t.Fatalf("tenant database not created: %v", err)
+	}
+}
+
+func TestMigrateDown(t *testing.T) {
+	t.Setenv("ANY_RAG_TENANT", "")
+	dbFile := filepath.Join(t.TempDir(), "m.db")
+	cfg := cfgFile(t, "database:\n  driver: sqlite\n  url: file:"+dbFile+"\n")
+	latest, err := migrations.Latest(migrations.SQLite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := strconv.FormatInt(latest, 10)
+	_, err = runCLI(t, "migrate", "down", target, "--config", cfg)
+	if _, statErr := os.Stat(dbFile); cli.ExitCode(err) != 1 || !os.IsNotExist(statErr) {
+		t.Fatalf("missing database: err %v, stat %v", err, statErr)
+	}
+	if _, err := runCLI(t, "migrate", "--config", cfg); err != nil {
+		t.Fatal(err)
+	}
+	out, err := runCLI(t, "migrate", "down", target, "--config", cfg)
+	if err != nil || out != "sqlite is at version "+target+"\n" {
+		t.Fatalf("out %q err %v", out, err)
+	}
+	if _, err := runCLI(t, "migrate", "down", "x", "--config", cfg); cli.ExitCode(err) != 2 {
+		t.Errorf("down x: err %v", err)
 	}
 }
 

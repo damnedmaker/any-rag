@@ -41,6 +41,7 @@ Build with `CGO_ENABLED=0`. No Docker daemon is assumed locally: container-backe
 
 - TDD; test observable behaviour only, one test per behaviour, table-driven variants. No config-shape tests.
 - No coupling to any orchestrator, cluster or other any-* internals; use example.com in examples.
+- Every new migration, SQLite and Postgres, carries a `-- +goose Down` section that reverts it (a test fails without one). Migrations up to 13 stay as they are.
 - No em dashes, smart quotes, arrows or decorative Unicode. Plain hyphens and straight quotes.
 - Conventional commit titles. Update `CHANGELOG.md` under `## Unreleased` and `MEMORY.md` for non-obvious decisions.
 - Before each commit: `gitleaks git --pre-commit --staged --redact --no-banner`. Never skip hooks.

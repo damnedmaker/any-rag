@@ -6,20 +6,20 @@ Two moves: a newer version of any-rag, and documents written on a laptop going t
 
 What the code does:
 
-- The database migrations are embedded in the binary and forward-only: there is no downgrade.
+- The database migrations are embedded in the binary. Those up to schema 13 cannot be undone (several drop and rebuild tables); later ones can be reverted with `migrate down` ([operations](operations.md#reverting-migrations)).
 - Every command that opens the local database applies the pending ones, `serve` and `admin export` included. `any-rag migrate` applies them and exits.
 - An older binary does not refuse a database that a newer one has migrated, so do not count on an error to stop a rollback.
 
 So:
 
 1. Read the [changelog](../../CHANGELOG.md) from your version to the new one.
-2. Stop the writers and back up with the version you run now ([backups](operations.md#backups)). A new binary migrates the database before it exports, and an [admin backup](admin-backup.md) restores only into a binary of the same schema version.
+2. Stop the writers, back up with the version you run now ([backups](operations.md#backups)) and record its schema version (`any-rag migrate` of that version prints it). A new binary migrates the database before it exports, and an [admin backup](admin-backup.md) restores only into a binary of the same schema version.
 3. Install the new [release](../running/install.md) or image tag.
 4. Start it and check `GET /readyz`.
 
 With the chart, run `helm upgrade` with the new `--version` and your values file. A values file that sets `image.tag`, as the [example](../../examples/kubernetes/values.yaml) does, keeps the old image until you change it. With SQLite the chart stops the old pod before it starts the new one. With Postgres it rolls: the new pod's `migrate` initContainer changes the schema while the old pod still serves, so scale the Deployment to 0 first if that is not acceptable.
 
-To go back, install the old version and restore the backup taken with it: a `pg_dump` or a SQLite file copy in place of the migrated database (remove leftover `-wal` and `-shm` files), or an admin archive imported into a new, empty database.
+To go back past schema 13, or to keep the data as it was, install the old version and restore the backup taken with it: a `pg_dump` or a SQLite file copy in place of the migrated database (remove leftover `-wal` and `-shm` files), or an admin archive imported into a new, empty database.
 
 ## Move from a local database to a shared one
 

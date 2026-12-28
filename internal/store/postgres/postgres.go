@@ -39,6 +39,17 @@ type Store struct {
 
 var _ store.Store = (*Store)(nil)
 
+// Down reverts the migrations after version, without applying pending ones
+// first, and returns the schema version now in effect.
+func Down(ctx context.Context, url string, version int64) (int64, error) {
+	db, err := sql.Open("pgx", url)
+	if err != nil {
+		return 0, fmt.Errorf("open postgres: %w", err)
+	}
+	defer func() { _ = db.Close() }()
+	return migrations.Down(ctx, db, migrations.Postgres, version)
+}
+
 // Open connects to the database at url (a postgres:// URL or keyword DSN) and
 // migrates it. The pool holds at most maxConns connections and a wait for one
 // ends after acquireTimeout. Zero maxConns keeps pgxpool's default, zero

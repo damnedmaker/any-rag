@@ -32,4 +32,5 @@ any-rag migrate [flags]
 ### SEE ALSO
 
 * [any-rag](any-rag.md)	 - RAG service, CLI and MCP server in a single binary
+* [any-rag migrate down](any-rag_migrate_down.md)	 - Take the local database down to a schema version and exit
 
