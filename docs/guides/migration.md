@@ -27,8 +27,9 @@ To go back, install the old version and restore the backup taken with it: a `pg_
 
 ### Merge your documents into it
 
-Use this when the shared instance already holds data, or others will add their own. [`push`](sync.md), or `export` there and `import` against the remote.
+Use this when the shared instance already holds data, or others will add their own. Use [`push`](sync.md).
 
+- With SQLite, `--tenant` or `ANY_RAG_TENANT` uses a separate database file per tenant and overrides `database.url`: push with the same flag you wrote with.
 - Configure every collection you push on the shared instance first; a push into an unknown one fails with `not found`.
 - The tenant and the groups come from your login on the remote, not from your local database. You need write access there.
 - A document that exists on both sides with different content is a conflict ([sync](sync.md#push-conflicts-and-pull)).
@@ -51,4 +52,6 @@ Use this only to seed a new instance from one local database. [`admin export` an
 
 - Import needs a database without collections or documents. A server that has started once has its configured collections, so it needs `--replace`, which wipes every tenant.
 - Both ends need the same schema version: run the same any-rag release on both.
+- With SQLite, export with the same `--tenant` (or `ANY_RAG_TENANT`) you wrote with. Without it you export the default database, and `import --replace` then wipes the shared instance and fills it with the wrong data.
+- With SQLite on the server side, import without `--tenant`: with it the data lands in that tenant's own file, not in the database the server reads.
 - Rows keep their tenant. Data you wrote locally under the tenant `default` stays under `default`; no command renames a tenant. The shared instance must serve that tenant name to your users ([multitenancy](multitenancy.md)).
