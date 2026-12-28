@@ -42,10 +42,11 @@ var _ store.Store = (*Store)(nil)
 // Down reverts the migrations after version, without applying pending ones
 // first, and returns the schema version now in effect.
 func Down(ctx context.Context, url string, version int64) (int64, error) {
-	db, err := sql.Open("pgx", url)
+	cfg, err := pgxpool.ParseConfig(url) // as Open: the URL may hold pool_* settings
 	if err != nil {
 		return 0, fmt.Errorf("open postgres: %w", err)
 	}
+	db := stdlib.OpenDB(*cfg.ConnConfig)
 	defer func() { _ = db.Close() }()
 	return migrations.Down(ctx, db, migrations.Postgres, version)
 }

@@ -2,14 +2,15 @@
 
 ## Unreleased
 
+- Docs: a migration guide for upgrades and for moving a local database to a shared instance.
+- Docs: pictures for the sync and login steps and on the docs indexes; the any-sdd guide no longer says an archived spec is removed.
+
 ### Added
 
 - `any-rag migrate down <version>` takes the local database down to a schema version. Every migration after 13 carries a Down section; earlier ones cannot be undone.
 
 ### Changed
 
-- Docs: a migration guide for upgrades and for moving a local database to a shared instance.
-- Docs: pictures for the sync and login steps and on the docs indexes; the any-sdd guide no longer says an archived spec is removed.
 - CI: the job `web-screenshots` takes pictures of the web UI, CLI and MCP from a seeded local demo (`mise run docs:screenshots:web`) and uploads them as the artifact `web-screenshots`.
 - Documentation shows pictures of the web UI, CLI and MCP from that demo. The task also writes them to `docs/images/`, and `scripts/check-docs.sh` fails on a missing, unlisted or unshown picture.
 

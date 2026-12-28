@@ -20,6 +20,7 @@ import (
 	"github.com/pgvector/pgvector-go"
 	"github.com/szymonrychu/any-rag/internal/embed"
 	"github.com/szymonrychu/any-rag/internal/queue"
+	"github.com/szymonrychu/any-rag/internal/migrations"
 	"github.com/szymonrychu/any-rag/internal/rag"
 	"github.com/szymonrychu/any-rag/internal/store"
 	"github.com/szymonrychu/any-rag/internal/store/postgres"
@@ -537,6 +538,25 @@ func TestChangeWritesSerialisePerCollection(t *testing.T) {
 	}
 	if len(paged) != len(all) || paged[0] != all[0].Seq || paged[1] != all[1].Seq || paged[0] >= paged[1] {
 		t.Fatalf("cursor paging saw %v, full feed %+v", paged, all)
+	}
+}
+
+// Down reads the URL as Open does, so pool settings in it are not sent to the server.
+func TestDownAcceptsPoolSettings(t *testing.T) {
+	_, dsn := openURL(t)
+	u, err := url.Parse(dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := u.Query()
+	q.Set("pool_max_conns", "2")
+	u.RawQuery = q.Encode()
+	latest, err := migrations.Latest(migrations.Postgres)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err := postgres.Down(context.Background(), u.String(), latest); err != nil || v != latest {
+		t.Fatalf("down = %d (%v), want %d", v, err, latest)
 	}
 }
 

@@ -171,12 +171,7 @@ var files embed.FS
 // Run applies pending migrations for driver (SQLite or Postgres) and
 // returns the instance id, creating it on first start.
 func Run(ctx context.Context, db *sql.DB, driver Driver) (string, error) {
-	var id string
-	err := onEmbedded(driver, func(fsys fs.FS) (err error) {
-		id, err = up(ctx, db, driver, fsys)
-		return err
-	})
-	return id, err
+	return onEmbedded(driver, func(fsys fs.FS) (string, error) { return up(ctx, db, driver, fsys) })
 }
 
 // Down reverts the migrations after target, newest first, and returns target. It
@@ -184,24 +179,20 @@ func Run(ctx context.Context, db *sql.DB, driver Driver) (string, error) {
 // when a migration to revert is unknown to this binary, and when the database
 // does not end at target.
 func Down(ctx context.Context, db *sql.DB, driver Driver, target int64) (int64, error) {
-	var v int64
-	err := onEmbedded(driver, func(fsys fs.FS) (err error) {
-		v, err = down(ctx, db, driver, fsys, target)
-		return err
-	})
-	return v, err
+	return onEmbedded(driver, func(fsys fs.FS) (int64, error) { return down(ctx, db, driver, fsys, target) })
 }
 
 // onEmbedded runs move on the embedded migrations of driver.
-func onEmbedded(driver Driver, move func(fs.FS) error) error {
+func onEmbedded[T any](driver Driver, move func(fs.FS) (T, error)) (T, error) {
+	var v T
 	fsys, err := fs.Sub(files, string(driver))
 	if err == nil {
-		err = move(fsys)
+		v, err = move(fsys)
 	}
 	if err != nil {
-		return fmt.Errorf("migrations: %w", err)
+		err = fmt.Errorf("migrations: %w", err)
 	}
-	return nil
+	return v, err
 }
 
 func up(ctx context.Context, db *sql.DB, driver Driver, fsys fs.FS) (string, error) {

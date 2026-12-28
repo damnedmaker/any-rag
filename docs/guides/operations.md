@@ -22,7 +22,7 @@ Keep the password out of the file: set `ANY_RAG_DATABASE__URL` to the full URL f
 
 ### Reverting migrations
 
-`any-rag migrate down <version>` takes the database back to a schema version, the one the older release migrates to. Take it from the record you made before the upgrade, or run `migrate` of the older release on a new, empty database of the same driver and read what it prints (`migrate` names the newest version of its binary, not what the database is at). Stop the servers, run it with the newer release, then install the older one; any command of the newer release that opens the database migrates it up again. Data held only by the reverted schema is lost. It refuses a version below 13: the migrations up to there cannot be undone (several drop and rebuild tables), so restore a backup instead.
+`any-rag migrate down <version>` takes the database back to a schema version, the one the older release migrates to. Take it from the record you made before the upgrade, or run `migrate` of the older release on a new, empty database of the same driver and read what it prints (`migrate` names the newest version of its binary, not what the database is at). Stop the servers, run it with the newer release, then install the older one; any command of the newer release that opens the database migrates it up again. With SQLite each `--tenant` (or `ANY_RAG_TENANT`) has its own database file: repeat `migrate down` with each tenant in use. Data held only by the reverted schema is lost. It refuses a version below 13: the migrations up to there cannot be undone (several drop and rebuild tables), so restore a backup instead.
 
 ## Roles and workers
 
