@@ -25,8 +25,26 @@ base name; a glob is expanded here (so quoting it works on every OS) and
 documents are named by their path below the glob's fixed directory prefix.
 "-" reads stdin as the document named by --path.
 
-Ingest only adds and updates documents. Removing a file and re-running ingest
-leaves its document in the database; remove it with "any-rag delete".`,
+Without --prune ingest only adds and updates documents: removing a file and
+re-running ingest leaves its document in the database ("any-rag delete").
+
+--prune takes one folder and also removes the documents whose file is gone. It
+removes only documents that an earlier --prune run of the same folder on the
+same host ingested and whose content has not changed since, so the first run
+removes nothing, and neither does a run after the folder moved.
+
+Only a content change protects a document. A later change of its meta or links
+does not, and neither does ingesting the same content from a second source.
+
+One collection takes one --prune folder. It refuses a folder with no markdown
+files, one with none of the files it synced into the collection before, one
+with none of the paths any --prune run synced into it, and one with a file name
+that is not valid UTF-8. A folder that shares a path with the synced one is not
+refused and takes that document over. A subfolder that is unmounted or emptied
+looks like deleted files, so run --dry-run first. --dry-run lists what would be
+removed and writes nothing; it may list documents you are not allowed to
+delete. --prune marks its documents with the internal_meta key "any-rag.folder"
+(define it where internal_meta fields are configured).`,
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			col, _ := cmd.Flags().GetString("collection")
@@ -34,6 +52,19 @@ leaves its document in the database; remove it with "any-rag delete".`,
 			stdinPath, _ := cmd.Flags().GetString("path")
 			if col == "" {
 				return usagef("--collection is required")
+			}
+			prune, _ := cmd.Flags().GetBool("prune")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+			if dryRun && !prune {
+				return usagef("--dry-run needs --prune")
+			}
+			var dir, folderID string
+			if prune {
+				var err error
+				if dir, folderID, err = pruneFolder(args); err != nil {
+					return err
+				}
+				args = []string{dir}
 			}
 			links, err := linkFlags(cmd)
 			if err != nil {
@@ -54,7 +85,40 @@ leaves its document in the database; remove it with "any-rag delete".`,
 			if len(files) == 0 {
 				return usagef("no markdown files match %s", strings.Join(args, " "))
 			}
+			if prune {
+				if err := checkPaths(files); err != nil {
+					return err
+				}
+				markFiles(files, folderID)
+			}
 			return serve(cmd, func(ctx context.Context, svc rag.Service, p rag.Principal) (result, error) {
+				// Listed before the ingest, the same for a dry run and a real one.
+				var gone []goneDoc
+				if prune {
+					var kept int
+					var err error
+					if gone, kept, err = goneDocuments(ctx, svc, p, col, dir, folderID, files); err != nil {
+						return result{}, err
+					}
+					if kept > 0 {
+						_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d synced documents without a file here are kept (another folder or host, or changed since)\n", kept)
+					}
+				}
+				if dryRun {
+					paths := gonePaths(gone)
+					return result{map[string]any{"would_remove": paths}, func(w io.Writer) error {
+						if len(paths) == 0 {
+							_, err := fmt.Fprintln(w, "nothing to remove")
+							return err
+						}
+						for _, path := range paths {
+							if _, err := fmt.Fprintf(w, "would remove %s/%s\n", col, path); err != nil {
+								return err
+							}
+						}
+						return nil
+					}}, nil
+				}
 				res, err := svc.Ingest(ctx, p, rag.IngestRequest{Collection: col, Files: files, Wait: wait, WarnMissing: true})
 				if err != nil {
 					return result{}, err
@@ -62,12 +126,17 @@ leaves its document in the database; remove it with "any-rag delete".`,
 				for _, w := range res.Warnings {
 					_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s\n", w)
 				}
+				removed, err := removeDocuments(ctx, svc, p, col, dir, folderID, gone, cmd.ErrOrStderr())
+				if err != nil {
+					return result{}, err
+				}
 				out := struct {
 					Files     int         `json:"files"`
 					JobIDs    []rag.JobID `json:"job_ids"`
 					Unchanged []string    `json:"unchanged,omitempty"`
 					Warnings  []string    `json:"warnings,omitempty"`
-				}{len(files), res.JobIDs, res.Unchanged, res.Warnings}
+					Removed   []string    `json:"removed,omitempty"`
+				}{len(files), res.JobIDs, res.Unchanged, res.Warnings, removed}
 				return result{out, func(w io.Writer) error {
 					if _, err := fmt.Fprintf(w, "ingested %d files into %s, %d jobs\n", len(files), col, len(res.JobIDs)); err != nil {
 						return err
@@ -77,11 +146,18 @@ leaves its document in the database; remove it with "any-rag delete".`,
 							return err
 						}
 					}
+					for _, path := range removed {
+						if _, err := fmt.Fprintf(w, "removed %s/%s\n", col, path); err != nil {
+							return err
+						}
+					}
 					return nil
 				}}, nil
 			})
 		},
 	}
+	cmd.Flags().Bool("prune", false, "also remove the documents this folder synced whose file is gone")
+	cmd.Flags().Bool("dry-run", false, "with --prune: list what would be removed, write nothing")
 	cmd.Flags().String("collection", "", "target collection (required)")
 	cmd.Flags().Bool("wait", true, "wait until the documents are embedded (--wait=false only queues them)")
 	cmd.Flags().StringArray("link", nil, "link every ingested document to this existing <collection>/<path> (repeatable)")
