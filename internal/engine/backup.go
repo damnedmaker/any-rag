@@ -33,7 +33,13 @@ func (e *Engine) AdminExport(ctx context.Context, p rag.Principal, w io.Writer) 
 	if err != nil {
 		return rag.BackupReport{}, errors.Join(err, bw.Abort())
 	}
-	m := backup.Manifest{Dialect: meta.Dialect, SchemaVersion: meta.SchemaVersion, InstanceID: string(meta.InstanceID), CreatedAt: time.Now().UTC()}
+	// a database newer than this binary (the unsafe setting) is exported with
+	// this binary's tables and columns, so the archive carries its version
+	latest, err := migrations.Latest(migrations.Driver(meta.Dialect))
+	if err != nil {
+		return rag.BackupReport{}, errors.Join(err, bw.Abort())
+	}
+	m := backup.Manifest{Dialect: meta.Dialect, SchemaVersion: min(meta.SchemaVersion, latest), InstanceID: string(meta.InstanceID), CreatedAt: time.Now().UTC()}
 	if err := bw.Close(m); err != nil {
 		return rag.BackupReport{}, err
 	}

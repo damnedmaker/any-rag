@@ -41,6 +41,8 @@ type Database struct {
 
 	MaxConnections int           `koanf:"max_connections" yaml:"max_connections"` // Connections in the postgres pool, one of them held by the job listener; 0 uses pgxpool's own default, the larger of 4 and the number of CPUs.
 	AcquireTimeout time.Duration `koanf:"acquire_timeout" yaml:"acquire_timeout"` // Longest wait for a connection of the postgres pool; 0 waits without a limit, bounded only by the caller's context.
+
+	UnsafeAllowNewerSchema bool `koanf:"unsafe_allow_newer_schema" yaml:"unsafe_allow_newer_schema"` // Unsafe: start on a database that a newer release has migrated, which may damage data. Off, such a start fails.
 }
 
 // Search bounds what one search and one caller may take.

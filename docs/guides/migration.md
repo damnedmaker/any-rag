@@ -8,7 +8,7 @@ What the code does:
 
 - The database migrations are embedded in the binary. Those up to schema 13 cannot be undone (several drop and rebuild tables); later ones can be reverted with `migrate down` ([operations](operations.md#reverting-migrations)).
 - Every command that opens the local database applies the pending ones, `serve` and `admin export` included. `any-rag migrate` applies them and exits.
-- An older binary does not refuse a database that a newer one has migrated, so do not count on an error to stop a rollback.
+- A binary [refuses a database that a newer one has migrated](operations.md#migrating-ahead-of-startup), so a rollback fails at start until the database is taken down or restored. Releases up to 0.28 have no such check and start on it.
 
 So:
 
@@ -17,7 +17,7 @@ So:
 3. Install the new [release](../running/install.md) or image tag.
 4. Start it and check `GET /readyz`.
 
-With the chart, run `helm upgrade` with the new `--version` and your values file. A values file that sets `image.tag`, as the [example](../../examples/kubernetes/values.yaml) does, keeps the old image until you change it. With SQLite the chart stops the old pod before it starts the new one. With Postgres it rolls: the new pod's `migrate` initContainer changes the schema while the old pod still serves, so scale the Deployment to 0 first if that is not acceptable.
+With the chart, run `helm upgrade` with the new `--version` and your values file. A values file that sets `image.tag`, as the [example](../../examples/kubernetes/values.yaml) does, keeps the old image until you change it. With SQLite the chart stops the old pod before it starts the new one. With Postgres it rolls: the new pod's `migrate` initContainer changes the schema while the old pod still serves, so scale the Deployment to 0 first if that is not acceptable. A pod of the older release that restarts after the new one has migrated a Postgres database is refused until the rollout finishes.
 
 To go back past schema 13, or to keep the data as it was, install the old version and restore the backup taken with it: a `pg_dump` or a SQLite file copy in place of the migrated database (remove leftover `-wal` and `-shm` files), or an admin archive imported into a new, empty database.
 

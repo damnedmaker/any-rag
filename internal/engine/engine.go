@@ -185,7 +185,7 @@ func New(ctx context.Context, cfg *config.Config, opts ...Option) (*Engine, erro
 
 func openStore(ctx context.Context, db config.Database) (store.Store, error) {
 	if db.Driver == "postgres" {
-		return postgres.Open(ctx, db.URL, db.MaxConnections, db.AcquireTimeout)
+		return postgres.Open(ctx, db.URL, db.MaxConnections, db.AcquireTimeout, db.UnsafeAllowNewerSchema)
 	}
 	path := sqlitePath(db.URL)
 	if dir := path[:strings.LastIndexAny(path, `/\`)+1]; dir != "" {
@@ -193,7 +193,11 @@ func openStore(ctx context.Context, db config.Database) (store.Store, error) {
 			return nil, err
 		}
 	}
-	return sqlite.Open(ctx, path)
+	var opts []sqlite.Option
+	if db.UnsafeAllowNewerSchema {
+		opts = append(opts, sqlite.AllowNewerSchema())
+	}
+	return sqlite.Open(ctx, path, opts...)
 }
 
 // sqlitePath is the database file a SQLite URL names.

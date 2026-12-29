@@ -54,8 +54,9 @@ func Down(ctx context.Context, url string, version int64) (int64, error) {
 // Open connects to the database at url (a postgres:// URL or keyword DSN) and
 // migrates it. The pool holds at most maxConns connections and a wait for one
 // ends after acquireTimeout. Zero maxConns keeps pgxpool's default, zero
-// acquireTimeout leaves the wait to the caller's context.
-func Open(ctx context.Context, url string, maxConns int, acquireTimeout time.Duration) (*Store, error) {
+// acquireTimeout leaves the wait to the caller's context. A database newer than
+// this binary is refused unless allowNewer is set.
+func Open(ctx context.Context, url string, maxConns int, acquireTimeout time.Duration, allowNewer bool) (*Store, error) {
 	cfg, err := pgxpool.ParseConfig(url)
 	if err != nil {
 		return nil, fmt.Errorf("open postgres: %w", err)
@@ -69,7 +70,7 @@ func Open(ctx context.Context, url string, maxConns int, acquireTimeout time.Dur
 	}
 	db := sql.OpenDB(connector{stdlib.GetPoolConnector(pool), acquireTimeout})
 	db.SetMaxIdleConns(0) // idle connections belong to the pgxpool
-	id, err := migrations.Run(ctx, db, migrations.Postgres)
+	id, err := migrations.Run(ctx, db, migrations.Postgres, allowNewer)
 	if err != nil {
 		_ = db.Close()
 		pool.Close()

@@ -61,7 +61,7 @@ func openURL(t *testing.T) (store.Store, string) {
 		t.Fatal(err)
 	}
 	u.Path = "/" + name
-	s, err := postgres.Open(context.Background(), u.String(), 0, 0)
+	s, err := postgres.Open(context.Background(), u.String(), 0, 0, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -402,7 +402,7 @@ func TestAFullPoolFailsAfterTheAcquireTimeout(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	_, dbURL := openURL(t)
-	s, err := postgres.Open(ctx, dbURL, 1, time.Second)
+	s, err := postgres.Open(ctx, dbURL, 1, time.Second, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -420,7 +420,7 @@ func TestAFullPoolFailsAfterTheAcquireTimeout(t *testing.T) {
 func TestNotifyWakesAWorkerOfAnotherStore(t *testing.T) {
 	ctx := context.Background()
 	a, dbURL := openURL(t)
-	b, err := postgres.Open(ctx, dbURL, 0, 0)
+	b, err := postgres.Open(ctx, dbURL, 0, 0, false)
 	if err != nil {
 		t.Fatal(err)
 	}

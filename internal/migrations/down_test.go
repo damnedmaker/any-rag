@@ -113,7 +113,7 @@ func TestUpDownUpKeepsRows(t *testing.T) {
 		t.Run(string(driver), func(t *testing.T) {
 			db := downDB(t, driver)
 			fsys := withFixture(t, driver)
-			id, err := up(t.Context(), db, driver, fsys)
+			id, err := up(t.Context(), db, driver, fsys, false)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -144,7 +144,7 @@ func TestUpDownUpKeepsRows(t *testing.T) {
 			if _, err := db.Exec("SELECT fixture FROM documents"); err == nil {
 				t.Error("column of the reverted migration is still there")
 			}
-			again, err := up(t.Context(), db, driver, fsys)
+			again, err := up(t.Context(), db, driver, fsys, false)
 			if err != nil || again != id {
 				t.Fatalf("up again = %q (%v), want %q", again, err, id)
 			}

@@ -236,6 +236,10 @@
           ],
           "description": "Longest wait for a connection of the postgres pool; 0 waits without a limit, bounded only by the caller's context. ENV values need a unit (for example 60s); a YAML integer means nanoseconds.",
           "default": "5s"
+        },
+        "unsafe_allow_newer_schema": {
+          "type": "boolean",
+          "description": "Unsafe: start on a database that a newer release has migrated, which may damage data. Off, such a start fails."
         }
       },
       "additionalProperties": false,
