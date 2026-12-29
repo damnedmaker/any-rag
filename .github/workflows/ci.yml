@@ -243,7 +243,7 @@ jobs:
           mise run check:zips
       - name: Both platforms of both registries were built
         run: |
-          for repo in ghcr.io/szymonrychu/any-rag docker.io/example/any-rag; do
+          for repo in ghcr.io/damnedmaker/any-rag docker.io/example/any-rag; do
             for arch in amd64 arm64; do
               n=0
               # the local daemon stores Docker Hub images without the docker.io/ prefix
@@ -256,13 +256,13 @@ jobs:
       - name: Container smoke test
         run: |
           version=$(jq -r .version dist/metadata.json)
-          image=ghcr.io/szymonrychu/any-rag:${version}-amd64
+          image=ghcr.io/damnedmaker/any-rag:${version}-amd64
           docker image inspect "$image" >/dev/null
           mise run smoke:image "$image"
       - name: Compose up, readiness, and the postgres profile
         run: |
           version=$(jq -r .version dist/metadata.json)
-          mise run check:compose "ghcr.io/szymonrychu/any-rag:${version}-amd64"
+          mise run check:compose "ghcr.io/damnedmaker/any-rag:${version}-amd64"
       # The plain Docker block of the service quickstart, verbatim, with the
       # snapshot image standing in for the published latest tag.
       - name: Service quickstart with plain Docker
@@ -270,7 +270,7 @@ jobs:
           QUICKSTART_TAG: image
         run: |
           version=$(jq -r .version dist/metadata.json)
-          docker tag "ghcr.io/szymonrychu/any-rag:${version}-amd64" ghcr.io/szymonrychu/any-rag:latest
+          docker tag "ghcr.io/damnedmaker/any-rag:${version}-amd64" ghcr.io/damnedmaker/any-rag:latest
           go build -o "$RUNNER_TEMP/any-rag" ./cmd/any-rag
           trap '[ $? = 0 ] || docker logs any-rag 2>&1 | tail -n 40; docker stop any-rag >/dev/null 2>&1 || true' EXIT
           scripts/docs-quickstart.sh "$RUNNER_TEMP/any-rag" docs/quickstart/service.md

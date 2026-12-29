@@ -1,6 +1,6 @@
 # Guide: receiving any-sdd specs
 
-[any-sdd](https://github.com/szymonrychu/any-sdd) is a spec-driven development service. It can push every spec it manages (index, every document kind including custom kinds, one document per card, tasks and comments) into an any-rag collection, so agents and people find specs and single cards with the normal search. any-rag needs no any-sdd specific setting: the push is an ordinary authenticated multipart ingest, and everything below is plain any-rag config. Config keys: [config reference](../reference/config.md); auth and groups: [OIDC and access](oidc-and-access.md).
+[any-sdd](https://github.com/damnedmaker/any-sdd) is a spec-driven development service. It can push every spec it manages (index, every document kind including custom kinds, one document per card, tasks and comments) into an any-rag collection, so agents and people find specs and single cards with the normal search. any-rag needs no any-sdd specific setting: the push is an ordinary authenticated multipart ingest, and everything below is plain any-rag config. Config keys: [config reference](../reference/config.md); auth and groups: [OIDC and access](oidc-and-access.md).
 
 ## What arrives
 

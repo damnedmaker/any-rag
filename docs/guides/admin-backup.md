@@ -78,7 +78,7 @@ This applies to SQLite on the chart's PVC. With Postgres there is no data volume
      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
      containers:
        - name: any-rag
-         image: ghcr.io/szymonrychu/any-rag:X.Y.Z
+         image: ghcr.io/damnedmaker/any-rag:X.Y.Z
          args: [admin, export, --config, /etc/any-rag/any-rag.yaml, --out, /data/backup.tar.gz]
          env:
            - {name: ANY_RAG_DATABASE__DRIVER, value: sqlite}

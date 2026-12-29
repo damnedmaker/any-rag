@@ -4,7 +4,7 @@ description: "RAG over markdown, one any-rag service (HTTP API, MCP, web UI, wor
 type: application
 version: 0.0.0
 appVersion: "0.8.0"
-home: https://github.com/szymonrychu/any-rag
+home: https://github.com/damnedmaker/any-rag
 sources:
-  - https://github.com/szymonrychu/any-rag
+  - https://github.com/damnedmaker/any-rag
 license: Apache-2.0
