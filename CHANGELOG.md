@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.29.0 - 2026-12-29
 
 - Docs: a migration guide for upgrades and for moving a local database to a shared instance.
 - Docs: pictures for the sync and login steps and on the docs indexes; the any-sdd guide no longer says an archived spec is removed.
