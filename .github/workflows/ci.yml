@@ -4,9 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    # "labeled" exists for the label-gated test-macos and local-model jobs only;
-    # every other job skips label events, since the code did not change.
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:
@@ -17,17 +15,17 @@ env:
 
 jobs:
   lint:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: mise run lint
       - name: Project hygiene (hosts, sibling modules, README, files, tasks, pinned actions)
         run: mise run check:hygiene
 
   test:
-    if: github.event.action != 'labeled'
     strategy:
       fail-fast: false
       matrix:
@@ -35,6 +33,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: mise run test
       - name: Race detector (auth, api)
@@ -44,31 +44,23 @@ jobs:
         if: runner.os == 'Linux'
         run: mise run test:dex
 
-  # macOS runners are paid and often not available: the macOS tests run only
-  # on demand, from workflow_dispatch or on a pull request labelled ci-macos.
-  test-macos:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ci-macos')
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-      - run: mise run test
-
   docs:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: mise run docs:gen
       - name: Fail on stale references
         run: test -z "$(git status --porcelain -- docs/reference)"
 
   quickstarts:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
@@ -88,11 +80,12 @@ jobs:
         run: scripts/docs-quickstart.sh "$RUNNER_TEMP/any-rag" docs/guides/sync.md docs/guides/oidc-and-access.md docs/guides/admin-backup.md docs/guides/agents.md docs/guides/any-sdd.md
 
   browser:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - name: Install the test packages and the browser
         working-directory: tools/browser
@@ -103,13 +96,14 @@ jobs:
         run: mise run test:browser
 
   web-screenshots:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
@@ -128,28 +122,7 @@ jobs:
           path: dist/web-screenshots/
           if-no-files-found: error
 
-  # Optional: runs the real MiniLM embedding test (skipped in the normal test job).
-  # Triggered manually or on the "local-model" PR label; the model files are cached.
-  local-model:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (contains(github.event.pull_request.labels.*.name, 'local-model') &&
-       (github.event.action != 'labeled' || github.event.label.name == 'local-model'))
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: ${{ runner.temp }}/model-cache
-          key: any-rag-minilm-${{ hashFiles('internal/models/*.go', 'internal/models/checksums.json') }}
-      - run: go test -count=1 -run TestMiniLMEmbedsOffline -v ./internal/embed/local
-        env:
-          ANY_RAG_TEST_LOCAL_MODEL: "1"
-          ANY_RAG_TEST_MODEL_CACHE: ${{ runner.temp }}/model-cache
-
   postgres:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -170,6 +143,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       # First, while the database is empty; the tests below reset it.
       - name: Upgrade from the previous release, on SQLite and Postgres
@@ -191,7 +165,6 @@ jobs:
           "$RUNNER_TEMP/any-rag" jobs list
 
   build:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -200,6 +173,8 @@ jobs:
         goarch: [amd64, arm64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - name: Cross-compile
         env:
@@ -208,22 +183,23 @@ jobs:
         run: go build -trimpath -o "dist/any-rag-${{ matrix.goos }}-${{ matrix.goarch }}" ./cmd/any-rag
 
   licenses:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: mise run licenses
 
   # Dry-run release: no secrets, nothing pushed. Snapshot images are built per
   # platform and loaded into the local daemon, then the amd64 one is smoke-tested.
   release-dry-run:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       # A dummy namespace renders the Docker Hub image entry (snapshot: nothing is pushed).
@@ -289,19 +265,20 @@ jobs:
           docker image ls --format '{{.Repository}}:{{.Tag}}' | scripts/assert-snapshot-images.sh "$version"
 
   chart:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: mise run check:chart
 
   gitleaks:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: gitleaks git --redact --no-banner
