@@ -19,16 +19,17 @@ same host ingested and whose content has not changed since, so the first run
 removes nothing, and neither does a run after the folder moved.
 
 Only a content change protects a document. A later change of its meta or links
-does not, and neither does ingesting the same content from a second source
-(--prune of another folder takes the document over).
+does not, and neither does ingesting the same content from a second source.
 
-It refuses a folder with no markdown files, one with none of the files it
-synced into the collection before, and one with a file name that is not valid
-UTF-8. A subfolder that is unmounted or emptied looks like deleted files, so
-run --dry-run first. --dry-run lists what would be removed and writes nothing;
-it may list documents you are not allowed to delete. --prune marks its
-documents with the internal_meta key "any-rag.folder" (define it where
-internal_meta fields are configured).
+One collection takes one --prune folder. It refuses a folder with no markdown
+files, one with none of the files it synced into the collection before, one
+with none of the paths any --prune run synced into it, and one with a file name
+that is not valid UTF-8. A folder that shares a path with the synced one is not
+refused and takes that document over. A subfolder that is unmounted or emptied
+looks like deleted files, so run --dry-run first. --dry-run lists what would be
+removed and writes nothing; it may list documents you are not allowed to
+delete. --prune marks its documents with the internal_meta key "any-rag.folder"
+(define it where internal_meta fields are configured).
 
 ```
 any-rag ingest <path|glob|-> ... [flags]

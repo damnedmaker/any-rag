@@ -132,12 +132,30 @@ func TestIngestPruneRefuses(t *testing.T) {
 	e.wantDocs(false, "stranger.md")
 }
 
-func TestIngestPruneCountsOnlyThisFoldersDocumentsAsItsContent(t *testing.T) {
-	e := newPruneEnv(t, "mine.md")
-	second := t.TempDir()
-	e.write(second, "theirs.md", "# Theirs\n")
-	e.run("ingest", second, "--collection", "docs", "--prune")
-	e.wantDocs(true, "mine.md", "theirs.md")
+func TestIngestPruneRefusesAnUnrelatedFolder(t *testing.T) {
+	e := newPruneEnv(t, "keep.md", "gone.md")
+	other := t.TempDir()
+	e.write(other, "theirs.md", "# Theirs\n")
+	for _, extra := range [][]string{nil, {"--dry-run"}} {
+		args := append([]string{"ingest", other, "--collection", "docs", "--prune"}, extra...)
+		if out, err := metaRun(t, e.home, args...); err == nil || !strings.Contains(err.Error(), "none of the 2 files") {
+			t.Errorf("%v: %v\n%s", extra, err, out)
+		}
+	}
+	e.wantDocs(false, "theirs.md")
+	e.wantDocs(true, "keep.md", "gone.md")
+}
+
+// One shared path makes a folder count as the synced one: it takes that
+// document over and still removes nothing of the other folder's.
+func TestIngestPruneFromAFolderSharingAPathRemovesNothing(t *testing.T) {
+	e := newPruneEnv(t, "keep.md", "gone.md")
+	other := t.TempDir()
+	e.write(other, "keep.md", "# Unrelated\n")
+	if out := e.run("ingest", other, "--collection", "docs", "--prune"); strings.Contains(out, "removed") {
+		t.Errorf("prune:\n%s", out)
+	}
+	e.wantDocs(true, "keep.md", "gone.md")
 }
 
 func TestIngestPruneRefusesAFileNameThatIsNotUTF8(t *testing.T) {

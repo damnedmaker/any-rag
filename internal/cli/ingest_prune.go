@@ -98,15 +98,17 @@ func gonePaths(gone []goneDoc) []string {
 // goneDocuments lists the documents of the collection that a --prune ingest of
 // this folder wrote, unchanged since, whose file is gone, and counts the other
 // pruned-folder documents without a file, which are left alone. It refuses a
-// folder that holds none of the files it synced into the collection before:
-// that folder lost its content.
+// folder that holds none of the files it synced into the collection before
+// (that folder lost its content), or none of the paths any --prune run synced
+// into it (an unrelated folder).
 func goneDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collection, dir, id string, files []rag.IngestFile) (gone []goneDoc, kept int, err error) {
 	present := map[string]bool{}
 	for _, f := range files {
 		present[f.Path] = true
 	}
 	q := rag.MetaQuery{Internal: true, Key: folderKey, Limit: 200}
-	marked, shared := 0, 0
+	marked, shared := 0, 0 // documents this folder marked
+	all, allShared := 0, 0 // documents any --prune run marked
 	for {
 		page, err := svc.FindByMeta(ctx, p, q)
 		if err != nil {
@@ -117,10 +119,12 @@ func goneDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collec
 				continue
 			}
 			own := strings.HasPrefix(d.InternalMeta[folderKey], id+":")
+			all++
 			if own {
 				marked++
 			}
 			if present[d.Path] {
+				allShared++
 				if own {
 					shared++
 				}
@@ -148,6 +152,9 @@ func goneDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collec
 	}
 	if marked > 0 && shared == 0 {
 		return nil, 0, fmt.Errorf("--prune refused: %s holds none of the %d files it synced into %q before (wrong or emptied folder?)", dir, marked, collection)
+	}
+	if all > 0 && allShared == 0 {
+		return nil, 0, fmt.Errorf("--prune refused: %s holds none of the %d files --prune synced into %q before (wrong folder?)", dir, all, collection)
 	}
 	return gone, kept, nil
 }
