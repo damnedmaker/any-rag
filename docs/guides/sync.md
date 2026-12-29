@@ -34,6 +34,8 @@ Deleting leaves a tombstone that travels with the feed. A background job removes
 
 `any-rag export --out backup.tar.gz [--collection c]` writes one NDJSON file per collection with documents, tombstones, embeddings and links; `any-rag import backup.tar.gz [--collection c]` applies it (`-` reads stdin). Import is last writer wins and applies the receiver's access rules.
 
+`any-rag export --markdown <folder> [--collection c]` writes each live document as `<folder>/<collection>/<path>`, to read or move elsewhere. The folder must be empty or new. It is one way: `import` reads bundles only.
+
 ## Try it
 
 This block runs in CI: a service on loopback, a local database, a conflict, then pull and a bundle into a third database.
