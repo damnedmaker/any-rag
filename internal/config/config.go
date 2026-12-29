@@ -136,7 +136,16 @@ type OIDC struct {
 	Issuer   string `koanf:"issuer" yaml:"issuer"`       // OIDC issuer URL (https, or http on a loopback host); empty disables token authentication.
 	Audience string `koanf:"audience" yaml:"audience"`   // Expected token audience.
 	ClientID string `koanf:"client_id" yaml:"client_id"` // Client ID used by login and the UI.
+
+	TokenTypeCheck string   `koanf:"token_type_check" yaml:"token_type_check"` // bearer requires the typ claim "Bearer" of a Keycloak access token; none also accepts a token without typ, for providers that send none (Dex), and then an ID token without typ with the audience is accepted as an access token; any other typ value stays refused. Issuer, audience, signature and times are verified either way.
+	ExtraScopes    []string `koanf:"extra_scopes" yaml:"extra_scopes"`         // Scopes that login and the web UI request on top of their own (openid; the web UI also profile), for example groups with Dex.
 }
+
+// Values of auth.oidc.token_type_check.
+const (
+	TokenTypeBearer = "bearer"
+	TokenTypeNone   = "none"
+)
 
 // Claims names the token claims that carry groups and tenant.
 type Claims struct {
@@ -249,7 +258,7 @@ func Default() Config {
 		Sync:     Sync{TombstoneRetention: 2160 * time.Hour},
 		Log:      Log{Level: "info", Format: "text"},
 		Skills:   Skills{Instructions: true},
-		Auth:     Auth{Claims: Claims{Groups: "groups"}},
+		Auth:     Auth{OIDC: OIDC{TokenTypeCheck: TokenTypeBearer}, Claims: Claims{Groups: "groups"}},
 		Views:    Views{Listen: "127.0.0.1:8081"},
 		UI:       UI{SessionKey: varOpen + envSessionKey + "}"},
 	}

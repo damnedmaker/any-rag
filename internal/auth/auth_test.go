@@ -108,6 +108,7 @@ func TestAuthenticateVerifiesTokensAndMapsClaims(t *testing.T) {
 		{name: "alg HS256", v: strict, header: "Bearer " + unsigned(t, "HS256", []byte("k1"), full()), want: rag.ErrUnauthenticated, reason: "unsupported algorithm"},
 		{name: "no sub", v: strict, header: "Bearer " + iss.Token(t, with("sub", nil)), want: rag.ErrUnauthenticated, reason: "missing subject"},
 		{name: "ID token typ", v: strict, header: "Bearer " + iss.Token(t, with("typ", "ID")), want: rag.ErrUnauthenticated, reason: "not an access token"},
+		{name: "no typ", v: strict, header: "Bearer " + iss.Token(t, with("typ", nil)), want: rag.ErrUnauthenticated, reason: "not an access token"},
 		{name: "required tenant claim missing", v: strict, header: "Bearer " + iss.Token(t, with("org", nil)), want: rag.ErrForbidden},
 		{name: "malformed tenant claim", v: lax, header: "Bearer " + iss.Token(t, with("org", 7)), want: rag.ErrForbidden},
 		{name: "tenant claim with invalid characters", v: lax, header: "Bearer " + iss.Token(t, with("org", "Acme Corp/../x")), want: rag.ErrForbidden},
@@ -468,5 +469,48 @@ func TestSelectFallsBackToTheDefaultTenantWhenSeveralAreGranted(t *testing.T) {
 				t.Fatalf("principal = %+v, %v; want tenant %q", p, err, tc.tenant)
 			}
 		})
+	}
+}
+
+func TestTokenTypeCheckNoneStillVerifiesTheRest(t *testing.T) {
+	iss, other := authtest.New(t), authtest.New(t)
+	a := config.Auth{OIDC: config.OIDC{Issuer: iss.URL, Audience: authtest.Audience, TokenTypeCheck: config.TokenTypeNone}}
+	v, err := auth.New(context.Background(), a, config.Tenancy{DefaultTenant: "default"}, func(p rag.Principal) rag.Principal { return p })
+	if err != nil {
+		t.Fatal(err)
+	}
+	authenticate := func(claims map[string]any, signer *authtest.Issuer) error {
+		r, err := http.NewRequest("GET", "http://example.com/", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.Header.Set("Authorization", "Bearer "+signer.Token(t, claims))
+		_, err = v.Authenticate(r)
+		return err
+	}
+	for _, typ := range []any{nil, "Bearer"} {
+		if err := authenticate(map[string]any{"typ": typ}, iss); err != nil {
+			t.Fatalf("typ %v: %v", typ, err)
+		}
+	}
+	for _, typ := range []any{"ID", "Logout", "Refresh", "", 1} {
+		var ue rag.Unauthenticated
+		if err := authenticate(map[string]any{"typ": typ}, iss); !errors.As(err, &ue) || ue.Reason != "not an access token" {
+			t.Errorf("typ %v: err = %v, want the token type refused", typ, err)
+		}
+	}
+	for reason, c := range map[string]struct {
+		claims map[string]any
+		signer *authtest.Issuer
+	}{
+		"bad audience":  {map[string]any{"aud": "someone-else"}, iss},
+		"bad issuer":    {map[string]any{"iss": "https://idp.example.com"}, iss},
+		"bad signature": {map[string]any{"iss": iss.URL}, other},
+		"expired":       {map[string]any{"exp": time.Now().Add(-time.Minute).Unix()}, iss},
+	} {
+		var ue rag.Unauthenticated
+		if err := authenticate(c.claims, c.signer); !errors.As(err, &ue) || ue.Reason != reason {
+			t.Errorf("err = %v, want unauthenticated %q", err, reason)
+		}
 	}
 }

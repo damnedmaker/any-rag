@@ -34,7 +34,8 @@ const (
 type OIDCConfig struct {
 	Issuer      string
 	ClientID    string
-	RedirectURL string // the public URL of /auth/callback
+	RedirectURL string   // the public URL of /auth/callback
+	ExtraScopes []string // requested on top of openid and profile
 	// SessionKey keys the sealing of sessions and cookies; it is never logged or echoed.
 	SessionKey  string
 	SigningAlgs []string
@@ -83,7 +84,7 @@ func NewOIDC(ctx context.Context, c OIDCConfig) (*OIDC, error) {
 	}
 	m, err := oidcsession.New(ctx, oidcsession.Config{
 		Issuer: c.Issuer, ClientID: c.ClientID, RedirectURL: c.RedirectURL, Key: c.SessionKey, Name: cookieName,
-		SigningAlgs: c.SigningAlgs, Store: c.Sessions, Log: c.Log, Now: c.Now,
+		SigningAlgs: c.SigningAlgs, Store: c.Sessions, Log: c.Log, Now: c.Now, ExtraScopes: c.ExtraScopes,
 		Map: func(claims map[string]any, subject string) (json.RawMessage, error) {
 			p, err := c.Map(claims, subject)
 			if err != nil {
