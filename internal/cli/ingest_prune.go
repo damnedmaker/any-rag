@@ -6,10 +6,14 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
+	"strings"
+	"syscall"
+	"unicode/utf8"
 
 	"github.com/szymonrychu/any-rag/internal/rag"
 )
@@ -59,12 +63,44 @@ func markFiles(files []rag.IngestFile, id string) {
 	}
 }
 
+// checkPaths refuses file names that are not valid UTF-8: a remote server
+// stores them changed, so their documents would look like the files are gone.
+func checkPaths(files []rag.IngestFile) error {
+	for _, f := range files {
+		if !utf8.ValidString(f.Path) {
+			return usagef("--prune refused: file name %q is not valid UTF-8", f.Path)
+		}
+	}
+	return nil
+}
+
+// fileGone reports whether nothing is at local below dir, also when a folder
+// on the way became a file.
+func fileGone(dir, local string) (bool, error) {
+	_, err := os.Lstat(filepath.Join(dir, local))
+	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
+		return true, nil
+	}
+	return false, err
+}
+
+// goneDoc is a document to remove, with the content hash it was listed with.
+type goneDoc struct{ path, hash string }
+
+func gonePaths(gone []goneDoc) []string {
+	paths := make([]string, len(gone))
+	for i, g := range gone {
+		paths[i] = g.path
+	}
+	return paths
+}
+
 // goneDocuments lists the documents of the collection that a --prune ingest of
 // this folder wrote, unchanged since, whose file is gone, and counts the other
 // pruned-folder documents without a file, which are left alone. It refuses a
-// folder that holds none of the files ever synced into the collection: that is
-// the wrong folder, or one that lost its content.
-func goneDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collection, dir, id string, files []rag.IngestFile) (gone []string, kept int, err error) {
+// folder that holds none of the files it synced into the collection before:
+// that folder lost its content.
+func goneDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collection, dir, id string, files []rag.IngestFile) (gone []goneDoc, kept int, err error) {
 	present := map[string]bool{}
 	for _, f := range files {
 		present[f.Path] = true
@@ -80,9 +116,14 @@ func goneDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collec
 			if d.Collection != collection {
 				continue
 			}
-			marked++
+			own := strings.HasPrefix(d.InternalMeta[folderKey], id+":")
+			if own {
+				marked++
+			}
 			if present[d.Path] {
-				shared++
+				if own {
+					shared++
+				}
 				continue
 			}
 			local := filepath.FromSlash(d.Path)
@@ -91,11 +132,11 @@ func goneDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collec
 				continue
 			}
 			// Not collected is not yet gone (a symlinked folder is not walked).
-			switch _, err := os.Lstat(filepath.Join(dir, local)); {
-			case errors.Is(err, fs.ErrNotExist):
-				gone = append(gone, d.Path)
+			switch missing, err := fileGone(dir, local); {
 			case err != nil:
 				return nil, 0, err
+			case missing:
+				gone = append(gone, goneDoc{d.Path, d.ContentHash})
 			default:
 				kept++
 			}
@@ -106,19 +147,42 @@ func goneDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collec
 		q.Cursor = page.NextCursor
 	}
 	if marked > 0 && shared == 0 {
-		return nil, 0, fmt.Errorf("--prune refused: %s holds none of the %d files synced into %q before (wrong folder?)", dir, marked, collection)
+		return nil, 0, fmt.Errorf("--prune refused: %s holds none of the %d files it synced into %q before (wrong or emptied folder?)", dir, marked, collection)
 	}
 	return gone, kept, nil
 }
 
-// removeDocuments deletes the paths and stops at the first failure; running the
-// same ingest again removes the rest.
-func removeDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collection string, paths []string) error {
-	for i, path := range paths {
-		err := svc.DeleteDocument(ctx, p, rag.DocRef{Collection: collection, Path: path})
-		if err != nil && !errors.Is(err, rag.ErrNotFound) {
-			return fmt.Errorf("removed %d of %d documents, then %s/%s: %w", i, len(paths), collection, path, err)
+// removeDocuments deletes the listed documents and returns the paths it
+// deleted. The list is older than the ingest, so each document is read again
+// just before its delete and skipped with a warning when its marker or content
+// changed or its file is back. It stops at the first failure; running the same
+// ingest again removes the rest.
+func removeDocuments(ctx context.Context, svc rag.Service, p rag.Principal, collection, dir, id string, gone []goneDoc, warn io.Writer) ([]string, error) {
+	var removed []string
+	for _, g := range gone {
+		ref := rag.DocRef{Collection: collection, Path: g.path}
+		var missing bool
+		d, err := svc.GetDocument(ctx, p, ref, rag.GetOptions{})
+		if err == nil && d.Deleted {
+			continue
 		}
+		if err == nil {
+			missing, err = fileGone(dir, filepath.FromSlash(g.path))
+		}
+		if err == nil {
+			if !missing || d.ContentHash != g.hash || d.InternalMeta[folderKey] != id+":"+g.hash {
+				_, _ = fmt.Fprintf(warn, "warning: %s/%s is kept: it or its file changed during this run\n", collection, g.path)
+				continue
+			}
+			err = svc.DeleteDocument(ctx, p, ref)
+		}
+		if errors.Is(err, rag.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("removed %d of %d documents, then %s/%s: %w", len(removed), len(gone), collection, g.path, err)
+		}
+		removed = append(removed, g.path)
 	}
-	return nil
+	return removed, nil
 }

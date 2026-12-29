@@ -15,12 +15,20 @@ re-running ingest leaves its document in the database ("any-rag delete").
 
 --prune takes one folder and also removes the documents whose file is gone. It
 removes only documents that an earlier --prune run of the same folder on the
-same host ingested and nothing has changed since, so the first run removes
-nothing, and neither does a run after the folder moved. It refuses a folder
-with no markdown files, or with none of the files synced into the collection
-before: use one folder per collection. --dry-run lists what would be removed
-and writes nothing. --prune marks its documents with the internal_meta key
-"any-rag.folder" (define it where internal_meta fields are configured).
+same host ingested and whose content has not changed since, so the first run
+removes nothing, and neither does a run after the folder moved.
+
+Only a content change protects a document. A later change of its meta or links
+does not, and neither does ingesting the same content from a second source
+(--prune of another folder takes the document over).
+
+It refuses a folder with no markdown files, one with none of the files it
+synced into the collection before, and one with a file name that is not valid
+UTF-8. A subfolder that is unmounted or emptied looks like deleted files, so
+run --dry-run first. --dry-run lists what would be removed and writes nothing;
+it may list documents you are not allowed to delete. --prune marks its
+documents with the internal_meta key "any-rag.folder" (define it where
+internal_meta fields are configured).
 
 ```
 any-rag ingest <path|glob|-> ... [flags]
