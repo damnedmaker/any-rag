@@ -2,7 +2,8 @@
   "mcpServers": {
     "any-rag": {
       "command": "any-rag",
-      "args": ["mcp", "--config", "/path/to/examples/mcp-stdio/.any-rag/config.yaml"]
+      "args": ["mcp", "--config", "/path/to/examples/mcp-stdio/.any-rag/config.yaml"],
+      "env": {"ANY_RAG_DATABASE__URL": "file:/path/to/examples/mcp-stdio/mcp.db"}
     }
   }
 }
