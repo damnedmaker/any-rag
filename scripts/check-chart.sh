@@ -39,6 +39,10 @@ grep -q '^kind: ServiceMonitor$' <<<"$out" || { echo "serviceMonitor.enabled ren
 out=$(helm template rel $chart)
 ! grep -qE 'prometheus.io/|^kind: ServiceMonitor$' <<<"$out" || { echo "metrics toggles are not off by default" >&2; exit 1; }
 
+out=$(helm template rel $chart -f $pg --set database.unsafeAllowNewerSchema=true)
+n=$(grep -c 'name: ANY_RAG_DATABASE__UNSAFE_ALLOW_NEWER_SCHEMA' <<<"$out")
+[ "$n" = 2 ] || { echo "unsafeAllowNewerSchema must reach the server and the migrate initContainer" >&2; exit 1; }
+
 must_fail() {
   if helm template rel $chart $base "$@" >/dev/null 2>&1; then
     echo "expected failure: $*" >&2

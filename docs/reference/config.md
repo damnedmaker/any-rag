@@ -10,6 +10,7 @@ Load order: defaults, merged YAML layers (lowest first: the user config dir file
 | `database.url` | `ANY_RAG_DATABASE__URL` | string | `file:$HOME/.local/share/any-rag/any-rag.db` | Database URL; a sqlite file: URL or a postgres:// URL. |
 | `database.max_connections` | `ANY_RAG_DATABASE__MAX_CONNECTIONS` | int | `8` | Connections in the postgres pool, one of them held by the job listener; 0 uses pgxpool's own default, the larger of 4 and the number of CPUs. |
 | `database.acquire_timeout` | `ANY_RAG_DATABASE__ACQUIRE_TIMEOUT` | duration | `5s` | Longest wait for a connection of the postgres pool; 0 waits without a limit, bounded only by the caller's context. ENV values need a unit (for example 60s); a YAML integer means nanoseconds. |
+| `database.unsafe_allow_newer_schema` | `ANY_RAG_DATABASE__UNSAFE_ALLOW_NEWER_SCHEMA` | bool | `false` | Unsafe: start on a database that a newer release has migrated, which may damage data. Off, such a start fails. |
 | `embedders.<name>.kind` | `ANY_RAG_EMBEDDERS__<NAME>__KIND` | string |  | Embedder kind: openai (HTTP API) or local (in-process model). |
 | `embedders.<name>.base_url` | `ANY_RAG_EMBEDDERS__<NAME>__BASE_URL` | string |  | Base URL of the OpenAI-compatible API (kind openai). |
 | `embedders.<name>.model` | `ANY_RAG_EMBEDDERS__<NAME>__MODEL` | string |  | Model name. |

@@ -43,6 +43,7 @@ type Store struct {
 	ro         *sql.DB // read-only pool for pure reads
 	instance   rag.InstanceID
 	bruteForce bool
+	allowNewer bool
 }
 
 // Option configures Open.
@@ -52,6 +53,10 @@ type Option func(*Store)
 // of vec0: faster while the vectors fit in memory (M00 spike), and the oracle
 // the vec0 index is tested against.
 func BruteForce() Option { return func(s *Store) { s.bruteForce = true } }
+
+// AllowNewerSchema opens a database that a newer release has migrated, which
+// may damage data.
+func AllowNewerSchema() Option { return func(s *Store) { s.allowNewer = true } }
 
 var _ store.Store = (*Store)(nil)
 
@@ -70,7 +75,11 @@ func Open(ctx context.Context, path string, opts ...Option) (*Store, error) {
 		return nil, fmt.Errorf("open sqlite %q: %w", path, err)
 	}
 	rw.SetMaxOpenConns(1)
-	id, err := migrations.Run(ctx, rw, migrations.SQLite)
+	s := &Store{rw: rw}
+	for _, o := range opts {
+		o(s)
+	}
+	id, err := migrations.Run(ctx, rw, migrations.SQLite, s.allowNewer)
 	if err != nil {
 		_ = rw.Close()
 		return nil, err
@@ -81,11 +90,9 @@ func Open(ctx context.Context, path string, opts ...Option) (*Store, error) {
 		_ = rw.Close()
 		return nil, fmt.Errorf("open sqlite %q read-only: %w", path, err)
 	}
-	s := &Store{Jobs: store.NewJobs(rw, jobsDialect), GraphSQL: store.NewGraph(rw, ro, store.GraphDialect{Rewrite: jobsDialect.Rewrite, AddChange: addChange}),
-		MetaSQL: store.NewMeta(rw, ro, metaDialect), sessions: store.NewSessions(rw, ro, jobsDialect.Rewrite), rw: rw, ro: ro, instance: rag.InstanceID(id)}
-	for _, o := range opts {
-		o(s)
-	}
+	s.Jobs, s.GraphSQL = store.NewJobs(rw, jobsDialect), store.NewGraph(rw, ro, store.GraphDialect{Rewrite: jobsDialect.Rewrite, AddChange: addChange})
+	s.MetaSQL, s.sessions = store.NewMeta(rw, ro, metaDialect), store.NewSessions(rw, ro, jobsDialect.Rewrite)
+	s.ro, s.instance = ro, rag.InstanceID(id)
 	return s, nil
 }
 

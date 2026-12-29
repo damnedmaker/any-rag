@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"net/url"
 	"path/filepath"
 	"strconv"
@@ -169,9 +170,11 @@ const (
 var files embed.FS
 
 // Run applies pending migrations for driver (SQLite or Postgres) and
-// returns the instance id, creating it on first start.
-func Run(ctx context.Context, db *sql.DB, driver Driver) (string, error) {
-	return onEmbedded(driver, func(fsys fs.FS) (string, error) { return up(ctx, db, driver, fsys) })
+// returns the instance id, creating it on first start. It fails when the
+// database is newer than the newest migration of this binary, unless
+// allowNewer is set.
+func Run(ctx context.Context, db *sql.DB, driver Driver, allowNewer bool) (string, error) {
+	return onEmbedded(driver, func(fsys fs.FS) (string, error) { return up(ctx, db, driver, fsys, allowNewer) })
 }
 
 // Down reverts the migrations after target, newest first, and returns target. It
@@ -195,11 +198,14 @@ func onEmbedded[T any](driver Driver, move func(fs.FS) (T, error)) (T, error) {
 	return v, err
 }
 
-func up(ctx context.Context, db *sql.DB, driver Driver, fsys fs.FS) (string, error) {
+func up(ctx context.Context, db *sql.DB, driver Driver, fsys fs.FS, allowNewer bool) (string, error) {
 	var got string
 	err := apply(ctx, db, driver, fsys, func(p *goose.Provider, migrator *sql.DB) error {
 		if _, err := p.Up(ctx); err != nil {
 			return fmt.Errorf("up: %w", err)
+		}
+		if err := checkNewer(ctx, p, allowNewer); err != nil {
+			return err
 		}
 		id, err := uuid.NewV7()
 		if err != nil {
@@ -218,6 +224,25 @@ func up(ctx context.Context, db *sql.DB, driver Driver, fsys fs.FS) (string, err
 		return nil
 	})
 	return got, err
+}
+
+// checkNewer refuses a database whose schema version this binary does not know.
+func checkNewer(ctx context.Context, p *goose.Provider, allowNewer bool) error {
+	sources := p.ListSources()
+	latest := sources[len(sources)-1].Version
+	v, err := p.GetDBVersion(ctx)
+	if err != nil {
+		return fmt.Errorf("version: %w", err)
+	}
+	switch {
+	case v <= latest:
+	case allowNewer:
+		slog.WarnContext(ctx, "database schema is newer than this binary knows", "database_version", v, "known_version", latest)
+	default:
+		return fmt.Errorf("the database is at schema version %d, newer than version %d, the newest this binary knows: "+
+			"run the release that migrated it, restore a backup, or set database.unsafe_allow_newer_schema to start anyway", v, latest)
+	}
+	return nil
 }
 
 func down(ctx context.Context, db *sql.DB, driver Driver, fsys fs.FS, target int64) (int64, error) {

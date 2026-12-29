@@ -82,7 +82,7 @@ func exists(t *testing.T, db *sql.DB, driver migrations.Driver, table string) bo
 
 func TestRunAppliesAllTablesFromEmpty(t *testing.T) {
 	eachDriver(t, func(t *testing.T, db *sql.DB, driver migrations.Driver) {
-		if _, err := migrations.Run(context.Background(), db, driver); err != nil {
+		if _, err := migrations.Run(context.Background(), db, driver, false); err != nil {
 			t.Fatal(err)
 		}
 		for _, tbl := range tables {
@@ -95,7 +95,7 @@ func TestRunAppliesAllTablesFromEmpty(t *testing.T) {
 
 func TestRunCreatesDefaultTenant(t *testing.T) {
 	eachDriver(t, func(t *testing.T, db *sql.DB, driver migrations.Driver) {
-		if _, err := migrations.Run(context.Background(), db, driver); err != nil {
+		if _, err := migrations.Run(context.Background(), db, driver, false); err != nil {
 			t.Fatal(err)
 		}
 		var name string
@@ -121,7 +121,7 @@ func TestRunCreatesFullTextSearchStructures(t *testing.T) {
 		},
 	}
 	eachDriver(t, func(t *testing.T, db *sql.DB, driver migrations.Driver) {
-		if _, err := migrations.Run(context.Background(), db, driver); err != nil {
+		if _, err := migrations.Run(context.Background(), db, driver, false); err != nil {
 			t.Fatal(err)
 		}
 		for _, tc := range queries[driver] {
@@ -138,11 +138,11 @@ func TestRunCreatesFullTextSearchStructures(t *testing.T) {
 
 func TestRunKeepsOneStableInstanceIDAcrossRuns(t *testing.T) {
 	eachDriver(t, func(t *testing.T, db *sql.DB, driver migrations.Driver) {
-		first, err := migrations.Run(context.Background(), db, driver)
+		first, err := migrations.Run(context.Background(), db, driver, false)
 		if err != nil {
 			t.Fatal(err)
 		}
-		again, err := migrations.Run(context.Background(), db, driver)
+		again, err := migrations.Run(context.Background(), db, driver, false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -163,7 +163,7 @@ func TestRunConcurrentStartsOnPostgresShareOneInstanceID(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			id, err := migrations.Run(context.Background(), db, migrations.Postgres)
+			id, err := migrations.Run(context.Background(), db, migrations.Postgres, false)
 			if err != nil {
 				t.Error(err)
 			}
@@ -198,7 +198,7 @@ func TestRunFromSeparateHandlesOnOneFileAllSucceed(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			id, err := migrations.Run(context.Background(), db, migrations.SQLite)
+			id, err := migrations.Run(context.Background(), db, migrations.SQLite, false)
 			if err != nil {
 				t.Error(err)
 			}
@@ -237,7 +237,7 @@ func TestRunOpensFileWhoseNameHoldsURISpecialCharacters(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	if _, err := migrations.Run(context.Background(), db, migrations.SQLite); err != nil {
+	if _, err := migrations.Run(context.Background(), db, migrations.SQLite, false); err != nil {
 		t.Fatal(err)
 	}
 	if !exists(t, db, migrations.SQLite, "chunks") {
@@ -255,14 +255,14 @@ func TestRunOpensFileWhoseNameHoldsURISpecialCharacters(t *testing.T) {
 }
 
 func TestRunRejectsUnknownDriver(t *testing.T) {
-	if _, err := migrations.Run(context.Background(), openSQLite(t), migrations.Driver("mysql")); err == nil {
+	if _, err := migrations.Run(context.Background(), openSQLite(t), migrations.Driver("mysql"), false); err == nil {
 		t.Fatal("want error")
 	}
 }
 
 func TestCrossTenantReferencesAreRejected(t *testing.T) {
 	eachDriver(t, func(t *testing.T, db *sql.DB, driver migrations.Driver) {
-		if _, err := migrations.Run(context.Background(), db, driver); err != nil {
+		if _, err := migrations.Run(context.Background(), db, driver, false); err != nil {
 			t.Fatal(err)
 		}
 		ph := func(n int) string {
@@ -302,7 +302,7 @@ func TestCrossTenantReferencesAreRejected(t *testing.T) {
 
 func TestChangesOutliveDeletedDocument(t *testing.T) {
 	eachDriver(t, func(t *testing.T, db *sql.DB, driver migrations.Driver) {
-		if _, err := migrations.Run(context.Background(), db, driver); err != nil {
+		if _, err := migrations.Run(context.Background(), db, driver, false); err != nil {
 			t.Fatal(err)
 		}
 		for _, s := range []string{
@@ -337,7 +337,7 @@ func TestChangesOutliveDeletedDocument(t *testing.T) {
 
 func TestSQLiteFTSStaysInSyncAfterVacuum(t *testing.T) {
 	db := openSQLite(t)
-	if _, err := migrations.Run(context.Background(), db, migrations.SQLite); err != nil {
+	if _, err := migrations.Run(context.Background(), db, migrations.SQLite, false); err != nil {
 		t.Fatal(err)
 	}
 	stmts := []string{
@@ -451,7 +451,7 @@ func TestUpgradeFromVersion1KeepsChunksAndFullTextSearch(t *testing.T) {
 		}
 		before := seqs()
 
-		if _, err := migrations.Run(ctx, db, driver); err != nil {
+		if _, err := migrations.Run(ctx, db, driver, false); err != nil {
 			t.Fatal(err)
 		}
 
@@ -513,7 +513,7 @@ func TestUpgradeFromVersion12QueuesFailedDocumentsAndKeepsVectorsWhole(t *testin
 				t.Fatalf("%s: %v", q, err)
 			}
 		}
-		if _, err := migrations.Run(ctx, db, driver); err != nil {
+		if _, err := migrations.Run(ctx, db, driver, false); err != nil {
 			t.Fatal(err)
 		}
 		var got string
