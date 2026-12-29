@@ -45,3 +45,31 @@ func TestExportMarkdownWritesLiveDocumentsIntoAnEmptyFolder(t *testing.T) {
 		t.Errorf("export into a used folder: %v\n%s", err, out)
 	}
 }
+
+func TestExportMarkdownWritesACollectionNamedTwiceOnce(t *testing.T) {
+	home := t.TempDir()
+	f := filepath.Join(t.TempDir(), "a.md")
+	if err := os.WriteFile(f, []byte("# A\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"collections", "create", "docs", "--embedder", "e"},
+		{"ingest", f, "--collection", "docs"},
+		{"export", "--markdown", filepath.Join(t.TempDir(), "out"), "--collection", "docs", "--collection", "docs"},
+	} {
+		if out, err := metaRun(t, home, args...); err != nil {
+			t.Fatalf("%v: %v\n%s", args, err, out)
+		}
+	}
+}
+
+func TestExportMarkdownThatFailsBeforeWritingLeavesNoNewFolder(t *testing.T) {
+	parent := t.TempDir()
+	dir := filepath.Join(parent, "new", "out")
+	if out, err := metaRun(t, t.TempDir(), "export", "--markdown", dir, "--collection", "nope"); err == nil {
+		t.Fatalf("unknown collection exported:\n%s", out)
+	}
+	if entries, err := os.ReadDir(parent); err != nil || len(entries) != 0 {
+		t.Errorf("left behind: %v, %v", entries, err)
+	}
+}

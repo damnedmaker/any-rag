@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/szymonrychu/any-rag/internal/rag"
@@ -19,10 +21,28 @@ import (
 // be empty or new, so nothing of the user's is overwritten. All writes go
 // through os.Root, which refuses to leave dir, also through a symlink. A
 // document that cannot be written is reported at the end; the rest are written.
+// Folders it created stay only when something is in them.
 func exportMarkdown(ctx context.Context, svc rag.Service, p rag.Principal, dir string, collections []string) (n int, err error) {
+	var created []string // dir and its missing parents, deepest first
+	for d := filepath.Clean(dir); ; d = filepath.Dir(d) {
+		if _, err := os.Lstat(d); !errors.Is(err, fs.ErrNotExist) {
+			break
+		}
+		created = append(created, d)
+	}
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return 0, err
 	}
+	defer func() {
+		if err == nil || n > 0 {
+			return
+		}
+		for _, d := range created {
+			if os.Remove(d) != nil { // not empty
+				return
+			}
+		}
+	}()
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return 0, err
@@ -44,8 +64,11 @@ func exportMarkdown(ctx context.Context, svc rag.Service, p rag.Principal, dir s
 			collections = append(collections, c.Name)
 		}
 	}
+	// A collection named twice is written once.
+	collections = slices.Clone(collections)
+	slices.Sort(collections)
 	var skipped []error
-	for _, col := range collections {
+	for _, col := range slices.Compact(collections) {
 		recs, err := svc.Changes(ctx, p, rag.ChangesRequest{Collection: col})
 		if err != nil {
 			return n, err

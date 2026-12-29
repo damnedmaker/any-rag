@@ -9,8 +9,9 @@ embeddings) that "any-rag import" reads back.
 
 --markdown writes each live document you may read as
 <folder>/<collection>/<path>, holding the stored Markdown (line ends and
-trailing whitespace are normalised; meta and links are not written). The folder
-must be empty or new. It is one way: use a bundle to import again.
+trailing whitespace are normalised; meta and links are not written). A path is
+used as it is, also without a .md extension. The folder must be empty or new.
+It is one way: use a bundle to import again.
 
 ```
 any-rag export (--out <bundle.tar.gz> | --markdown <folder>) [flags]
