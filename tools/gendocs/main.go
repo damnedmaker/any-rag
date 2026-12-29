@@ -109,6 +109,7 @@ func schemaMapper(t reflect.Type) *jsonschema.Schema {
 
 // enums lists the closed value sets Validate enforces, by schema definition and key.
 var enums = map[string][]any{
+	"OIDC.token_type_check": {"bearer", "none"},
 	"Database.driver": {"sqlite", "postgres"},
 	"Server.roles":    {"api", "mcp", "ui", "worker"}, // the items of the list
 	"Embedder.kind":   {"openai", "local"},
