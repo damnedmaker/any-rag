@@ -4,7 +4,8 @@
 
 ### Added
 
-- `any-rag ingest <folder> --prune` also removes the documents whose file is gone, only those an earlier `--prune` run of that folder on that host wrote and whose content has not changed since. Only a content change protects a document: a later change of its meta or links does not, nor does ingesting the same content from a second source. `--dry-run` lists what would go and writes nothing; it may list documents you cannot delete. Refused: a folder with no markdown files, with none of the files it synced before, or with a file name that is not valid UTF-8.
+- `any-rag ingest <folder> --prune` also removes the documents whose file is gone, only those an earlier `--prune` run of that folder on that host wrote and whose content has not changed since. Only a content change protects a document: a later change of its meta or links does not, nor does ingesting the same content from a second source. `--dry-run` lists what would go and writes nothing; it may list documents you cannot delete. Refused: a folder with no markdown files, with none of the files it synced before, with none of the paths any `--prune` run synced into the collection (so one collection takes one folder), or with a file name that is not valid UTF-8.
+- `any-rag export --markdown <folder>` writes documents as Markdown files, `<folder>/<collection>/<path>`, into an empty or new folder. One way: a bundle (`--out`) is still what `any-rag import` reads.
 
 ## v0.29.0 - 2026-12-29
 
