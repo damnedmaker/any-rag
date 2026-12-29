@@ -92,7 +92,7 @@ func TestBackupCoversEverySchemaTable(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = db.Close() }()
-	derived := regexp.MustCompile(`^(sqlite_sequence|goose_db_version|chunks_fts.*|vec_space_.*|ui_sessions|upgrade_probe)$`)
+	derived := regexp.MustCompile(`^(sqlite_sequence|goose_db_version|chunks_fts.*|vec_space_.*|ui_sessions)$`)
 	local := map[string]bool{"chunks.seq": true, "embeddings.id": true}
 	got := map[string]bool{}
 	rows, err := db.Query(`SELECT m.name || '.' || c.name FROM sqlite_master m, pragma_table_info(m.name) c WHERE m.type = 'table'`)
