@@ -222,6 +222,7 @@ func (c Config) Validate() error {
 	if err := c.Access.Validate(); err != nil {
 		errs = append(errs, err)
 	}
+	oneOf("auth.oidc.token_type_check", c.Auth.OIDC.TokenTypeCheck, TokenTypeBearer, TokenTypeNone)
 	oneOf("log.level", c.Log.Level, "debug", "info", "warn", "error")
 	oneOf("log.format", c.Log.Format, "text", "json")
 	return errors.Join(errs...)

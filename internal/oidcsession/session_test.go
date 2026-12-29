@@ -413,3 +413,17 @@ func TestMiddlewareLeavesTheRoutePatternOnTheOuterRequest(t *testing.T) {
 		t.Errorf("the outer request has pattern %q after the middleware, want the mux route", got)
 	}
 }
+
+func TestLoginAsksForExtraScopes(t *testing.T) {
+	for want, extra := range map[string][]string{"openid profile": nil, "openid profile groups": {"groups"}} {
+		r := newRig(t, func(_ *rig, c *oidcsession.Config) { c.ExtraScopes = extra })
+		resp, _ := r.do(http.MethodGet, "/login")
+		to, err := url.Parse(resp.Header.Get("Location"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := to.Query().Get("scope"); got != want {
+			t.Errorf("scope = %q, want %q", got, want)
+		}
+	}
+}

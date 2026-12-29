@@ -24,6 +24,10 @@ description = "Run the auth and api tests under the race detector (needs cgo and
 env = { CGO_ENABLED = "1" }
 run = "go test -race -count=1 ./internal/auth/... ./internal/api/... ./internal/web/... ./internal/login/... ./internal/mcpserver/..."
 
+[tasks."test:dex"]
+description = "Sign in through a real Dex and check auth.oidc.token_type_check against its tokens (needs Docker)"
+run = "scripts/dex-test.sh"
+
 [tasks."test:upgrade"]
 description = "When a migration was added or changed since the newest release tag: that release writes data, this tree reads it, the release then starts on it again (SQLite; PostgreSQL too with ANY_RAG_TEST_POSTGRES_URL, which must be empty)"
 run = "scripts/upgrade-test.sh"

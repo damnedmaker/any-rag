@@ -205,3 +205,27 @@ func newCache(t *testing.T) *login.Cache {
 	t.Helper()
 	return login.NewCache(filepath.Join(t.TempDir(), "any-rag", "tokens.json"))
 }
+
+func TestLoginAsksForExtraScopes(t *testing.T) {
+	iss := authtest.New(t)
+	for want, extra := range map[string][]string{"openid": nil, "openid groups": {"groups"}} {
+		p := params(iss)
+		p.ExtraScopes = extra
+		var got string
+		_, err := login.Browser(context.Background(), p, &bytes.Buffer{}, func(u string) error {
+			parsed, err := url.Parse(u)
+			if err != nil {
+				return err
+			}
+			got = parsed.Query().Get("scope")
+			go func() { _ = follow(u) }()
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("scope = %q, want %q", got, want)
+		}
+	}
+}
