@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/szymonrychu/any-rag/internal/version"
 )
 
 type route struct {
@@ -74,6 +75,7 @@ func (s *Server) routes() []route {
 		api("GET /api/v1/sync/changes", (*Server).changes),
 		api("POST /api/v1/sync/apply", (*Server).apply),
 		api("GET /api/v1/whoami", (*Server).whoami),
+		api("GET /api/v1/version", (*Server).version),
 		{"GET /api/v1/tenants", s.tenants, needService},
 	}
 }
@@ -661,6 +663,11 @@ func (s *Server) whoami(p rag.Principal, w http.ResponseWriter, r *http.Request)
 		return err
 	}
 	writeJSON(w, http.StatusOK, who)
+	return nil
+}
+
+func (s *Server) version(_ rag.Principal, w http.ResponseWriter, _ *http.Request) error {
+	writeJSON(w, http.StatusOK, map[string]string{"version": version.Version})
 	return nil
 }
 

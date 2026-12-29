@@ -127,12 +127,21 @@ paths:
     get:
       summary: The caller's principal
       responses: {"200": {description: Principal, content: {application/json: {schema: {$ref: "#/components/schemas/Principal"}}}}, "401": {$ref: "#/components/responses/E401"}, "403": {$ref: "#/components/responses/E403"}}
+  /api/v1/version:
+    get:
+      summary: The release the server runs, "dev" for a build without one
+      responses: {"200": {description: Version, content: {application/json: {schema: {$ref: "#/components/schemas/Version"}}}}, "401": {$ref: "#/components/responses/E401"}, "403": {$ref: "#/components/responses/E403"}}
   /api/v1/tenants:
     get:
       summary: The tenants the caller is granted, ignoring X-Any-Rag-Tenant
       responses: {"200": {description: Tenants, content: {application/json: {schema: {$ref: "#/components/schemas/Tenants"}}}}, "401": {$ref: "#/components/responses/E401"}, "403": {$ref: "#/components/responses/E403"}}
 components:
   schemas:
+    Version:
+      type: object
+      required: [version]
+      additionalProperties: false
+      properties: {version: {type: string}}
     Tenants:
       type: object
       required: [tenants, default]
