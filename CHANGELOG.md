@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.31.1 - 2026-12-29
+
+- Images and chart are published to `ghcr.io/damnedmaker/any-rag` and `ghcr.io/damnedmaker/charts/any-rag`.
+
 ## v0.31.0 - 2026-12-29
 
 ### Added

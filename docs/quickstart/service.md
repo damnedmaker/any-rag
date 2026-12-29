@@ -4,7 +4,7 @@ Builds on: [step 2](mcp-stdio.md)
 
 New here: one long-running server (`any-rag serve`) that several clients reach over HTTP, instead of one process per command.
 
-The release image `ghcr.io/szymonrychu/any-rag` (multi-arch, non-root, MiniLM baked in) runs `any-rag serve` on port 8080. CI checks the compose file against the snapshot image (`mise run check:compose IMAGE`) and runs the plain Docker block below verbatim against it.
+The release image `ghcr.io/damnedmaker/any-rag` (multi-arch, non-root, MiniLM baked in) runs `any-rag serve` on port 8080. CI checks the compose file against the snapshot image (`mise run check:compose IMAGE`) and runs the plain Docker block below verbatim against it.
 
 With compose, the root [`docker-compose.yml`](../../docker-compose.yml) runs that image with API, MCP, web UI and worker (SQLite on a volume by default; the config is [`deploy/any-rag.yaml`](../../deploy/any-rag.yaml), collection `docs`, and [`examples/service/.any-rag/config.yaml`](../../examples/service/.any-rag/config.yaml) is the same config with comments):
 
@@ -34,7 +34,7 @@ With plain Docker, using the [MCP over HTTP example config](../../examples/mcp-h
 ```sh image
 docker run -d --rm --name any-rag -p 127.0.0.1:8080:8080 \
   -v "$PWD/examples/mcp-http/.any-rag/config.yaml:/etc/any-rag.yaml:ro" \
-  ghcr.io/szymonrychu/any-rag:latest \
+  ghcr.io/damnedmaker/any-rag:latest \
   serve --config /etc/any-rag.yaml --listen 0.0.0.0:8080 --insecure
 curl -sf --retry 30 --retry-delay 1 --retry-connrefused --retry-all-errors http://127.0.0.1:8080/readyz
 ```

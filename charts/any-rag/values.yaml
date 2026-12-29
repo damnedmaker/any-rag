@@ -2,7 +2,7 @@
 # of a Secret you create yourself.
 
 image:
-  repository: ghcr.io/szymonrychu/any-rag
+  repository: ghcr.io/damnedmaker/any-rag
   # Empty means the chart appVersion, which the OCI-published chart sets to the
   # release version. A checkout install defaults to the current release (0.8.0);
   # pin image.tag to the X.Y.Z you want.

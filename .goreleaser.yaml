@@ -52,7 +52,7 @@ dockers_v2:
       - .models
     platforms: [linux/amd64, linux/arm64]
     images:
-      - ghcr.io/szymonrychu/any-rag
+      - ghcr.io/damnedmaker/any-rag
       # Empty (and dropped) when the Docker Hub namespace is not provided.
       - '{{ with index .Env "DOCKERHUB_NAMESPACE" }}docker.io/{{ . }}/any-rag{{ end }}'
     tags:
@@ -64,13 +64,13 @@ dockers_v2:
     # BuildKit SBOM attestation attached to the pushed image (not loadable locally).
     sbom: true
     labels:
-      org.opencontainers.image.source: "https://github.com/szymonrychu/any-rag"
+      org.opencontainers.image.source: "https://github.com/damnedmaker/any-rag"
       org.opencontainers.image.licenses: Apache-2.0
       org.opencontainers.image.revision: "{{ .FullCommit }}"
       org.opencontainers.image.version: "{{ .Version }}"
 
 release:
   github:
-    owner: szymonrychu
+    owner: damnedmaker
     name: any-rag
   prerelease: auto

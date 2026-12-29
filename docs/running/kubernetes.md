@@ -13,7 +13,7 @@ Create the Secrets the example names, then install from the OCI registry (chart 
 ```sh
 kubectl create secret generic any-rag-db --from-literal=url='postgres://anyrag:CHANGE_ME@db.example.com:5432/anyrag?sslmode=require'
 kubectl create secret generic any-rag-ui --from-literal=session-key="$(openssl rand -hex 32)"
-helm install any-rag oci://ghcr.io/szymonrychu/charts/any-rag --version 0.28.2 -f examples/kubernetes/values.yaml
+helm install any-rag oci://ghcr.io/damnedmaker/charts/any-rag --version 0.31.1 -f examples/kubernetes/values.yaml
 ```
 
 From a checkout, install the chart directory and pin `image.tag` (the example does; a checkout chart otherwise defaults to its own appVersion):
