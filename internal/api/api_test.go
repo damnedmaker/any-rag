@@ -20,6 +20,7 @@ import (
 	"github.com/szymonrychu/any-rag/internal/embed"
 	"github.com/szymonrychu/any-rag/internal/engine"
 	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/szymonrychu/any-rag/internal/version"
 )
 
 // slowEmbedder blocks document embedding until gate is closed.
@@ -383,5 +384,18 @@ func TestRootMetadataAdvertisesScopes(t *testing.T) {
 	wantStatus(t, code, body, http.StatusOK)
 	if want := `"scopes_supported":["openid","profile","email"]`; !strings.Contains(string(body), want) {
 		t.Errorf("root metadata = %s, want it to contain %s", body, want)
+	}
+}
+
+// The answer is the released version and nothing else, so nothing of the login.
+func TestVersionAnswersOnlyTheReleasedVersion(t *testing.T) {
+	old := version.Version
+	version.Version = "1.2.3"
+	t.Cleanup(func() { version.Version = old })
+	e := newEngine(t, nil)
+	ts := newTestServer(t, e, api.Local(e.LocalPrincipal()))
+	code, body := do(t, "GET", ts.URL+"/api/v1/version", "", nil)
+	if code != 200 || strings.TrimSpace(string(body)) != `{"version":"1.2.3"}` {
+		t.Errorf("= %d %s", code, body)
 	}
 }
