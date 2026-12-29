@@ -6,6 +6,11 @@
 
 - `GET /api/v1/version` answers the version the server runs, behind the same authentication as the rest of `/api/v1`.
 
+### Fixed
+
+- A remote that refuses a request sent without a token (never logged in) now answers `login required: run 'any-rag login'`, over CLI, MCP and web UI, not `unauthenticated`.
+- Docs: the MCP stdio client entry sets an absolute database path, push and pull run from a folder with a local database, and the zip install makes `~/.local/bin` first.
+
 ## v0.30.0 - 2026-12-29
 
 ### Added
