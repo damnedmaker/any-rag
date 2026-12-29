@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
-# Upgrade test (mise run test:upgrade), for changes that add or change a migration
-# since the newest released tag HEAD contains: that release writes data, this
-# tree reads it, then the release starts on the migrated database again, as a
-# rollback after a failed upgrade would, and keeps serving reads and writes.
-# A release that refuses newer data, on a database this tree moved to a newer
-# migration version, is first checked to refuse, then started with
-# database.unsafe_allow_newer_schema; else it starts without it.
-# SQLite always runs; PostgreSQL too when ANY_RAG_TEST_POSTGRES_URL names an
-# empty database. Embeddings come from a stub on loopback, so no model is
-# downloaded. Needs git with the release tags, go, curl, jq and python3.
+# Upgrade test (mise run test:upgrade), when a migration was added or changed since
+# the previous release: it writes, this tree reads, it starts again as a rollback.
+# SQLite, and PostgreSQL with ANY_RAG_TEST_POSTGRES_URL (an empty database).
+# Needs git with the release tags, go, curl, jq and python3.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 repo=$PWD
@@ -112,18 +106,24 @@ ingest() { # ingest <path> <markdown>: upload and wait for its job
   done
   die "the job of $1 did not finish: $status"
 }
-search() { # search <query>: the hits as collection/path, sorted
+search() { # search <query> [method]: the hits as collection/path, sorted
+  local methods=
+  [ -z "${2:-}" ] || methods=",\"methods\":[\"$2\"]"
   curl -fsS -X POST "$api/search" -H 'Content-Type: application/json' \
-    -d "{\"query\":\"$1\",\"collections\":[\"docs\"],\"limit\":5}" | jq -c 'map(.collection + "/" + .path) | unique'
+    -d "{\"query\":\"$1\",\"collections\":[\"docs\"],\"limit\":5$methods}" | jq -c 'map(.collection + "/" + .path) | unique'
 }
 read_all() { # read_all <file>: everything written, one JSON object
-  local q
+  local q fox dog vector
+  fox=$(search 'quick fox')
+  dog=$(search 'lazy dog')
+  # The default methods find a document without its embeddings.
+  vector=$(search 'quick fox' vector)
   for q in collections collections/docs/documents/guides/a.md collections/docs/documents/b.md \
     collections/docs/links/guides/a.md meta/meta/team meta/internal/ticket graph; do
     curl -fsS "$api/$q" | jq --arg q "$q" '{($q): .}'
-  done | jq -s --argjson fox "$(search 'quick fox')" --argjson dog "$(search 'lazy dog')" \
-    'add + {fox: $fox, dog: $dog}' >"$1"
-  jq -e '.fox != [] and .dog != []' "$1" >/dev/null || die "a search found nothing"
+  done | jq -s --argjson fox "$fox" --argjson dog "$dog" --argjson vector "$vector" \
+    'add + {fox: $fox, dog: $dog, vector: $vector}' >"$1"
+  jq -e '.fox != [] and .dog != [] and .vector != []' "$1" >/dev/null || die "a search found nothing"
 }
 # Every field the writer answered is still there with its value; a newer reader
 # may add fields, an array may not gain or lose entries.
@@ -164,7 +164,10 @@ upgrade() { # upgrade <driver> <url>
   stop
 
   echo "== $1: $tag starts on the migrated database"
-  if [ -n "$refuses" ] && [ "$(version "$repo" "$1")" -gt "$(version "$tmp/src" "$1")" ]; then
+  local newest released
+  newest=$(version "$repo" "$1")
+  released=$(version "$tmp/src" "$1")
+  if [ -n "$refuses" ] && [ "$newest" -gt "$released" ]; then
     if "$tmp/old" collections list >"$tmp/serve.log" 2>&1; then die "$tag opened newer data without the flag"; fi
     grep -q 'newer than version' "$tmp/serve.log" || die "$tag failed for another reason than the newer schema"
     export ANY_RAG_DATABASE__UNSAFE_ALLOW_NEWER_SCHEMA=true
