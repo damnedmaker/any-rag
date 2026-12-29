@@ -12,6 +12,7 @@
 ### Changed
 
 - **Breaking:** a release refuses to start on a database that a newer release has migrated, naming both schema versions. `database.unsafe_allow_newer_schema` (chart value `database.unsafeAllowNewerSchema`) starts anyway and may damage data. On Postgres, a pod of the older release that restarts in the middle of a rollout is refused.
+- CI: a change that adds or edits a migration is tested as an upgrade from the previous release and back (`mise run test:upgrade`).
 - CI: the job `web-screenshots` takes pictures of the web UI, CLI and MCP from a seeded local demo (`mise run docs:screenshots:web`) and uploads them as the artifact `web-screenshots`.
 - Documentation shows pictures of the web UI, CLI and MCP from that demo. The task also writes them to `docs/images/`, and `scripts/check-docs.sh` fails on a missing, unlisted or unshown picture.
 

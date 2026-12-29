@@ -30,6 +30,7 @@ and `api` (only for `api.Authenticator`, `api.ProtectedResource` and `api.Defaul
     mise install          # toolchain and modules
     mise run test         # go test ./...
     mise run test:critical
+    mise run test:upgrade # previous release tag -> this tree -> previous release, when a migration was added or changed
     mise run test:race    # auth and api under -race (cgo on, needs a C compiler)
     mise run lint         # golangci-lint
     mise run fmt
