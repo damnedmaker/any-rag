@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `any-rag ingest <folder> --prune` also removes the documents whose file is gone, only those an earlier `--prune` run of that folder on that host wrote and nothing changed since. `--dry-run` lists them and writes nothing. A folder with no markdown files, or with none of the files synced before, is refused.
+
 ## v0.29.0 - 2026-12-29
 
 - Docs: a migration guide for upgrades and for moving a local database to a shared instance.

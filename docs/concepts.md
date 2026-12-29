@@ -4,7 +4,7 @@ What any-rag stores and how a question finds it. The basic ideas come first.
 
 ## What is stored
 
-**Document.** One markdown file, identified by its collection (a named set of documents, below) and path. Content is normalised and hashed; ingesting identical content is a no-op, changed content creates a new version. Deleting leaves a tombstone so syncing peers learn about it ([sync guide](guides/sync.md)). Ingest never removes documents: if a file is removed from disk, its document stays until you run `any-rag delete <collection>/<path>`.
+**Document.** One markdown file, identified by its collection (a named set of documents, below) and path. Content is normalised and hashed; ingesting identical content is a no-op, changed content creates a new version. Deleting leaves a tombstone so syncing peers learn about it ([sync guide](guides/sync.md)). If a file is removed from disk, its document stays until you run `any-rag delete <collection>/<path>`, or `any-rag ingest <folder> --prune` on the folder that synced it with `--prune` before (`--dry-run` lists what would go).
 
 **Collection.** A named set of documents bound to one embedder, the model that turns text into vectors (and a full-text language). Collections are declared in the config under `collections` and created on first use, or managed with `any-rag collections`. Access rules (`access.rules`) match collection and path globs to read and write groups ([access and tenants](access.md)).
 
