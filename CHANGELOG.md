@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `any-rag export --markdown <folder>` writes documents as Markdown files, `<folder>/<collection>/<path>`, into an empty or new folder. One way: a bundle (`--out`) is still what `any-rag import` reads.
+
 ## v0.29.0 - 2026-12-29
 
 - Docs: a migration guide for upgrades and for moving a local database to a shared instance.

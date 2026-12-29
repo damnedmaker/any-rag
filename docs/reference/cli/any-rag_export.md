@@ -1,9 +1,19 @@
 ## any-rag export
 
-Write collections (documents, tombstones, embeddings) to a .tar.gz bundle
+Write collections to a .tar.gz bundle or to Markdown files
+
+### Synopsis
+
+Export collections. --out writes a .tar.gz bundle (documents, tombstones,
+embeddings) that "any-rag import" reads back.
+
+--markdown writes each live document you may read as
+<folder>/<collection>/<path>, holding the stored Markdown (line ends and
+trailing whitespace are normalised; meta and links are not written). The folder
+must be empty or new. It is one way: use a bundle to import again.
 
 ```
-any-rag export --out <bundle.tar.gz> [flags]
+any-rag export (--out <bundle.tar.gz> | --markdown <folder>) [flags]
 ```
 
 ### Options
@@ -11,7 +21,8 @@ any-rag export --out <bundle.tar.gz> [flags]
 ```
       --collection strings   collection to export (repeatable; default all readable)
   -h, --help                 help for export
-      --out string           bundle file to write (required)
+      --markdown string      empty or new folder to write Markdown files into
+      --out string           bundle file to write
   -o, --output string        output format: text or json (default "text")
 ```
 

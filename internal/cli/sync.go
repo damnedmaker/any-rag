@@ -19,14 +19,31 @@ import (
 
 func newExportCmd() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "export --out <bundle.tar.gz>",
-		Short: "Write collections (documents, tombstones, embeddings) to a .tar.gz bundle",
-		Args:  cobra.NoArgs,
+		Use:   "export (--out <bundle.tar.gz> | --markdown <folder>)",
+		Short: "Write collections to a .tar.gz bundle or to Markdown files",
+		Long: `Export collections. --out writes a .tar.gz bundle (documents, tombstones,
+embeddings) that "any-rag import" reads back.
+
+--markdown writes each live document you may read as
+<folder>/<collection>/<path>, holding the stored Markdown (line ends and
+trailing whitespace are normalised; meta and links are not written). The folder
+must be empty or new. It is one way: use a bundle to import again.`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out, _ := cmd.Flags().GetString("out")
 			names, _ := cmd.Flags().GetStringSlice("collection")
-			if out == "" {
-				return usagef("--out is required")
+			dir, _ := cmd.Flags().GetString("markdown")
+			if (out == "") == (dir == "") {
+				return usagef("give either --out or --markdown")
+			}
+			if dir != "" {
+				return serve(cmd, func(ctx context.Context, svc rag.Service, p rag.Principal) (result, error) {
+					n, err := exportMarkdown(ctx, svc, p, dir, names)
+					if err != nil {
+						return result{}, err
+					}
+					return line(map[string]any{"markdown": dir, "documents": n}, "exported %d documents to %s\n", n, dir)
+				})
 			}
 			return serve(cmd, func(ctx context.Context, svc rag.Service, p rag.Principal) (result, error) {
 				// Write beside --out and rename on success, so a failed export
@@ -48,7 +65,8 @@ func newExportCmd() *cobra.Command {
 			})
 		},
 	}
-	cmd.Flags().String("out", "", "bundle file to write (required)")
+	cmd.Flags().String("out", "", "bundle file to write")
+	cmd.Flags().String("markdown", "", "empty or new folder to write Markdown files into")
 	cmd.Flags().StringSlice("collection", nil, "collection to export (repeatable; default all readable)")
 	return cmd
 }
