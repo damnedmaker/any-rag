@@ -19,7 +19,7 @@ public='www.apache.org|json-schema.org|huggingface.co|www.w3.org'
 # The README lists the other any projects, one line each, so it alone may also
 # link their public repositories. Links only: the module check below still holds.
 siblings='any-skills|any-secrets|any-agents-session-operator|any-agents-matrix-connector'
-allowed_paths='github\.com/(szymonrychu/(any-rag|any-sdd)|gitleaks/gitleaks|google/go-licenses|segmentio/asm)|ghcr\.io/szymonrychu/(any-rag|charts)|docker\.io/example/|gcr\.io/distroless/'
+allowed_paths='github\.com/(szymonrychu/(any-rag|any-sdd)|gitleaks/gitleaks|google/go-licenses|segmentio/asm)|ghcr\.io/szymonrychu/(any-rag|charts)|ghcr\.io/dexidp/dex|docker\.io/example/|gcr\.io/distroless/'
 tracked() { git ls-files -z -- . ':!internal/web/static/' ':!tools/browser/package-lock.json' "$@"; }
 scan() { tracked "$@" | xargs -0 grep -IhoE "$pat" | sort -u; }
 host_of() { sed -E 's#^https?://##; s#[/?\#].*##; s#.*@##; s#[^A-Za-z0-9.-].*##'; }

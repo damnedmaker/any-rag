@@ -40,6 +40,9 @@ jobs:
       - name: Race detector (auth, api)
         if: runner.os == 'Linux'
         run: mise run test:race
+      - name: Sign in through a real Dex
+        if: runner.os == 'Linux'
+        run: mise run test:dex
 
   # macOS runners are paid and often not available: the macOS tests run only
   # on demand, from workflow_dispatch or on a pull request labelled ci-macos.

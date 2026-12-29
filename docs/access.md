@@ -12,7 +12,7 @@ flowchart LR
 
 ## Who is calling
 
-any-rag issues no accounts and no tokens. With `auth.oidc.issuer` set, each API and MCP request needs a bearer token of your identity provider: signed with an asymmetric algorithm, from that issuer, for `auth.oidc.audience`, not expired, with a subject and with the claim `typ` equal to `Bearer`. Keycloak sets that claim; a provider whose access tokens lack it is rejected. Groups come from a claim of the same token.
+any-rag issues no accounts and no tokens. With `auth.oidc.issuer` set, each API and MCP request needs a bearer token of your identity provider: signed with an asymmetric algorithm, from that issuer, for `auth.oidc.audience`, not expired, with a subject and with the claim `typ` equal to `Bearer`, unless `auth.oidc.token_type_check` is `none` (see [providers without `typ`](guides/oidc-and-access.md#providers-without-typ-such-as-dex)). Keycloak sets that claim; with the default check, a provider whose access tokens lack it is rejected. Groups come from a claim of the same token.
 
 Without an issuer there is no login: every caller is the one local principal (`local.principal`). By default it holds the group `*`, which reads everything in its tenant, may create and delete collections, and may write wherever a rule matches. `serve` then refuses a listen address beyond loopback unless you pass `--insecure`.
 

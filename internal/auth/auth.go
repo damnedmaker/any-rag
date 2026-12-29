@@ -54,13 +54,14 @@ var joseAlgs = func() []jose.SignatureAlgorithm {
 
 // Verifier authenticates requests by their bearer token.
 type Verifier struct {
-	v        *oidc.IDTokenVerifier
-	issuer   string
-	audience string
-	claims   config.Claims
-	tenancy  atomic.Pointer[config.Tenancy]
-	resolve  func(rag.Principal) rag.Principal
-	now      func() time.Time
+	v         *oidc.IDTokenVerifier
+	issuer    string
+	audience  string
+	typeCheck string
+	claims    config.Claims
+	tenancy   atomic.Pointer[config.Tenancy]
+	resolve   func(rag.Principal) rag.Principal
+	now       func() time.Time
 }
 
 type options struct {
@@ -109,7 +110,7 @@ func New(ctx context.Context, a config.Auth, t config.Tenancy, resolve func(rag.
 		SupportedSigningAlgs: SigningAlgs,
 		SkipExpiryCheck:      true, // exp and nbf are checked with a symmetric ClockSkew
 	})
-	ver := &Verifier{v: v, issuer: a.OIDC.Issuer, audience: a.OIDC.Audience, claims: a.Claims, resolve: resolve, now: o.now}
+	ver := &Verifier{v: v, issuer: a.OIDC.Issuer, audience: a.OIDC.Audience, typeCheck: a.OIDC.TokenTypeCheck, claims: a.Claims, resolve: resolve, now: o.now}
 	ver.tenancy.Store(&t)
 	return ver, nil
 }
@@ -188,7 +189,8 @@ func (v *Verifier) Identify(r *http.Request) (rag.Principal, error) {
 		return rag.Principal{}, unauthenticated("missing subject")
 	}
 	// Keycloak types an access token "Bearer"; ID, Refresh, Logout and Offline tokens are other things.
-	if claims["typ"] != "Bearer" {
+	// Only the explicit opt-out lets a token without typ through, so an unset value keeps the check.
+	if typ, has := claims["typ"]; typ != "Bearer" && (has || v.typeCheck != config.TokenTypeNone) {
 		return rag.Principal{}, unauthenticated("not an access token")
 	}
 	return v.MapClaims(claims, tok.Subject)

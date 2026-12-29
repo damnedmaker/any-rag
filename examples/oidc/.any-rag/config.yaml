@@ -25,6 +25,7 @@ auth:
     issuer: https://idp.example.com/realms/example
     audience: any-rag
     client_id: any-rag-cli
+    # Dex sends no typ: it also needs token_type_check: none and extra_scopes (docs/guides/oidc-and-access.md).
   claims:
     groups: realm_access.roles     # dotted path; "groups" for most providers
     groups_prefix: "rag-"          # stripped first: rag-staff becomes staff

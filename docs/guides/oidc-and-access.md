@@ -8,7 +8,7 @@ any-rag is a resource server, never an authorization server: it verifies bearer 
 
 ## 1. Register clients at the IdP
 
-The provider must publish discovery at `<issuer>/.well-known/openid-configuration`, and its access tokens must carry the claim `typ` equal to `Bearer` (Keycloak does). Create:
+The provider must publish discovery at `<issuer>/.well-known/openid-configuration`, and its access tokens must carry the claim `typ` equal to `Bearer` (Keycloak does), unless you set `auth.oidc.token_type_check: none` as below. Create:
 
 - A public client for the CLI (`auth.oidc.client_id`): device authorization grant enabled (and the authorization code grant with PKCE for `any-rag login --browser`, redirect `http://127.0.0.1/callback` with any port), scopes `openid`.
 - A public client for the web UI (the `ui` role): authorization code with PKCE, redirect `<server.public_url>/auth/callback`. It may be the same client as the CLI one.
@@ -18,6 +18,12 @@ The provider must publish discovery at `<issuer>/.well-known/openid-configuratio
 ## 2. Configure the server
 
 Set `auth.oidc.issuer` (https; http only on loopback), `auth.oidc.audience`, `server.public_url` (the RFC 9728 resource, advertised at `/.well-known/oauth-protected-resource`; `/mcp` has its own document at `/.well-known/oauth-protected-resource/mcp` with resource `<server.public_url>/mcp`; both list `scopes_supported` as `openid profile email`, which a 401 also names in `WWW-Authenticate` as `scope`, so MCP clients request only scopes the OIDC client has), and with the `ui` role also `auth.oidc.client_id` and `ui.session_key` (at least 32 random characters, from `ANY_RAG_UI__SESSION_KEY`). `serve` fetches the issuer's discovery document at startup. Without an issuer every client is the local principal and `serve` refuses a non-loopback listen address.
+
+### Providers without `typ`, such as Dex
+
+- A provider whose access tokens carry no `typ`, such as Dex, needs `auth.oidc.token_type_check: none`: a token without `typ` is then accepted, any other value than `Bearer` is still refused. Issuer, audience, signature and times are still verified, but any-rag then cannot tell an ID token without `typ` from an access token: such an ID token issued for `audience` is accepted too. Keep the default with a provider that sends the claim.
+- With `none`, use a separate audience for API tokens where the provider allows it (otherwise the web UI's ID token is an API credential).
+- Dex puts groups in a token only when the `groups` scope is requested, and without them a login matches no group in `access` or `tenancy.tenants`: set `auth.oidc.extra_scopes: [groups]`, on the server for the web UI and in the CLI's configuration for `any-rag login`. With Dex add `offline_access` too (`[groups, offline_access]`), otherwise Dex issues no refresh token and people must sign in again when the token expires. Other clients, such as MCP clients, are told to request `openid profile email` and must add `groups` themselves.
 
 ## 3. Map claims
 
