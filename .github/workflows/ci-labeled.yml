@@ -1,0 +1,49 @@
+name: ci-labeled
+
+# The label-gated jobs, apart from ci: adding a label starts only this workflow, so a
+# label event never reports a job of ci as skipped (GitHub counts skipped as passed).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CGO_ENABLED: "0"
+
+jobs:
+  # macOS runners are paid and often not available: the macOS tests run only
+  # on demand, from workflow_dispatch or on a pull request labelled ci-macos.
+  test-macos:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ci-macos')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - run: mise run test
+
+  # Optional: runs the real MiniLM embedding test (skipped in the normal test job).
+  # Triggered manually or on the "local-model" PR label; the model files are cached.
+  local-model:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'local-model') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'local-model'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/model-cache
+          key: any-rag-minilm-${{ hashFiles('internal/models/*.go', 'internal/models/checksums.json') }}
+      - run: go test -count=1 -run TestMiniLMEmbedsOffline -v ./internal/embed/local
+        env:
+          ANY_RAG_TEST_LOCAL_MODEL: "1"
+          ANY_RAG_TEST_MODEL_CACHE: ${{ runner.temp }}/model-cache
