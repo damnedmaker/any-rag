@@ -20,6 +20,7 @@ Unzip, put the binary on your `PATH` and check it:
 
 ```sh
 unzip "any-rag_${version}_${platform}.zip" -d any-rag-$version
+mkdir -p ~/.local/bin
 install -m 0755 any-rag-$version/any-rag ~/.local/bin/any-rag
 any-rag version
 ```

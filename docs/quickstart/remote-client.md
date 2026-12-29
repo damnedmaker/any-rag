@@ -29,9 +29,11 @@ any-rag search "how are hits cited" --collection notes
 kill "$server"
 ```
 
-Sync a local collection with the remote (the remote wins on pull):
+Sync a local collection with the remote (the remote wins on pull). The remote client config has no local database or collections, so run this from the folder that has them, here [step 1](local-cli.md), and add the remote's address and login with `ANY_RAG_CONFIG`:
 
 ```sh
+cd examples/local-cli
+export ANY_RAG_CONFIG=../remote-client/.any-rag/config.yaml
 any-rag push --collection notes --dry-run
 any-rag push --collection notes
 any-rag pull --collection notes
