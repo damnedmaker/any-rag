@@ -240,7 +240,7 @@ func checkNewer(ctx context.Context, p *goose.Provider, allowNewer bool) error {
 		slog.WarnContext(ctx, "database schema is newer than this binary knows", "database_version", v, "known_version", latest)
 	default:
 		return fmt.Errorf("the database is at schema version %d, newer than version %d, the newest this binary knows: "+
-			"run the release that migrated it, restore a backup, or set database.unsafe_allow_newer_schema to start anyway", v, latest)
+			"run the release that migrated it, take the schema down with that release's migrate down, restore a backup, or set database.unsafe_allow_newer_schema to start anyway", v, latest)
 	}
 	return nil
 }
