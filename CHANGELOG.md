@@ -7,6 +7,11 @@
 - `auth.oidc.token_type_check`: `bearer` (default, as before) requires the claim `typ` to be `Bearer`; `none` also accepts a token without `typ`, for providers that send none, such as Dex, and still refuses every other value. With `none` an ID token without `typ` issued for the audience is accepted as an access token; issuer, audience, signature and times are still verified.
 - `auth.oidc.extra_scopes`: scopes that `any-rag login` and the web UI request besides their own, such as `groups` with Dex. Empty by default.
 
+### Fixed
+
+- A remote that refuses a request sent without a token (never logged in) now answers `login required: run 'any-rag login'`, over CLI, MCP and web UI, not `unauthenticated`.
+- Docs: the MCP stdio client entry sets an absolute database path, push and pull run from a folder with a local database, and the zip install makes `~/.local/bin` first.
+
 ## v0.30.0 - 2026-12-29
 
 ### Added
