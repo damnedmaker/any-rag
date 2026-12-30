@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/sync"
+	"github.com/damnedmaker/any-rag/internal/sync"
 )
 
 func TestBundleCarriesRecordsAndVectorsLosslessly(t *testing.T) {

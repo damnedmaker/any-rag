@@ -11,11 +11,11 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/access"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/oidcsession"
-	"github.com/szymonrychu/any-rag/internal/queue"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/access"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/oidcsession"
+	"github.com/damnedmaker/any-rag/internal/queue"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // GroupsJSON encodes the principal's groups for the SQL read-group join.

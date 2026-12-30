@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 var relationHelp = rag.RelationNames() + " (default " + string(rag.RelationRelatesTo) + ")"

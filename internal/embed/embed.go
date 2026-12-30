@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/szymonrychu/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/config"
 )
 
 // Space is the identity of an embedding space. Vectors are comparable only

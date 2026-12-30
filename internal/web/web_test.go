@@ -19,9 +19,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/api"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/web"
+	"github.com/damnedmaker/any-rag/internal/api"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/web"
 )
 
 type fakeService struct {

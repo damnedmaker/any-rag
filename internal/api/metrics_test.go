@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/api"
-	"github.com/szymonrychu/any-rag/internal/metrics"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/api"
+	"github.com/damnedmaker/any-rag/internal/metrics"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 type missingDocs struct{ rag.Service }

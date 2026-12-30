@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/auth"
-	"github.com/szymonrychu/any-rag/internal/auth/authtest"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/auth"
+	"github.com/damnedmaker/any-rag/internal/auth/authtest"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // unsigned builds a compact JWT with header alg and, for HS256, an HMAC keyed

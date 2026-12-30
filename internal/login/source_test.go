@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/login"
-	"github.com/szymonrychu/any-rag/internal/login/logintest"
+	"github.com/damnedmaker/any-rag/internal/login"
+	"github.com/damnedmaker/any-rag/internal/login/logintest"
 )
 
 type env struct {

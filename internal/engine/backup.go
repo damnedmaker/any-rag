@@ -8,10 +8,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/backup"
-	"github.com/szymonrychu/any-rag/internal/migrations"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
+	"github.com/damnedmaker/any-rag/internal/backup"
+	"github.com/damnedmaker/any-rag/internal/migrations"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
 )
 
 // requireAdmin admits only an Admin principal (access.admins): a full backup

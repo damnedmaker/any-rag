@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"text/tabwriter"
 
+	"github.com/damnedmaker/any-rag/internal/models"
 	"github.com/spf13/cobra"
-	"github.com/szymonrychu/any-rag/internal/models"
 )
 
 func newModelsCmd(deps *rootDeps) *cobra.Command {

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // oneDoc is a service holding one document, as it is at the time of the delete.

@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed"
 )
 
 // stub is an OpenAI-compatible /embeddings server. Each input text "t<N>" maps

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/config"
 )
 
 func put(t *testing.T, path, body string) string {

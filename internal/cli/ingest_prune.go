@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"unicode/utf8"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // folderKey is the internal_meta key "ingest --prune" sets on the documents it

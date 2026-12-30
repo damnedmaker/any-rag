@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/queue"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/sync"
+	"github.com/damnedmaker/any-rag/internal/queue"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/sync"
 )
 
 // SyncRequest is one push or pull of a collection with a remote instance.

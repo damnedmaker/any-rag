@@ -5,8 +5,8 @@ import (
 	"errors"
 	"io"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/sync"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/sync"
 )
 
 // ExportBundle writes the change feeds of the named collections (all the

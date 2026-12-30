@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // WindowMatch is one window returned by a nearest-neighbour scan, joined to a

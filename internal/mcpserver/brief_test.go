@@ -11,8 +11,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/szymonrychu/any-rag/internal/mcpserver"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/mcpserver"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // bulkySpy answers with a hit and a document of an ordinary size.

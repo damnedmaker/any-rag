@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/auth/authtest"
-	"github.com/szymonrychu/any-rag/internal/oidcsession"
-	"github.com/szymonrychu/any-rag/internal/oidcsession/storetest"
+	"github.com/damnedmaker/any-rag/internal/auth/authtest"
+	"github.com/damnedmaker/any-rag/internal/oidcsession"
+	"github.com/damnedmaker/any-rag/internal/oidcsession/storetest"
 )
 
 // clock is the time of the issuer and the managers, moved by the tests.

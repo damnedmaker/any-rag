@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // Handler runs one job. Its context is cancelled when the lease is lost.

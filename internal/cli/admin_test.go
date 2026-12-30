@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/cli"
 )
 
 // adminCfg is a config over its own SQLite file; groups is the local principal's groups.

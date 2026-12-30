@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/engine"
+	"github.com/damnedmaker/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/engine"
 )
 
 const metaCfg = "embedders:\n  e: {kind: local, model: m}\nlocal:\n  principal: {subject: root, groups: [eng]}\naccess:\n  admins: [eng]\n  rules:\n    - {collection: \"*\", path: \"**\", read: [eng], write: [eng]}\n"

@@ -6,9 +6,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed/local"
-	"github.com/szymonrychu/any-rag/internal/models"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed/local"
+	"github.com/damnedmaker/any-rag/internal/models"
 )
 
 // TestMiniLMEmbedsOffline runs the real model. It is skipped unless

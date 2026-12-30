@@ -3,7 +3,7 @@ package web
 import (
 	"net/http"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // NewWithPostPage is New plus a POST page that exists only to exercise the CSRF

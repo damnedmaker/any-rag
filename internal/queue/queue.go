@@ -10,7 +10,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // DefaultMaxAttempts applies when Enqueue.MaxAttempts is 0 (matches the

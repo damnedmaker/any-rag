@@ -9,7 +9,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 
-	"github.com/szymonrychu/any-rag/internal/mcpserver"
+	"github.com/damnedmaker/any-rag/internal/mcpserver"
 )
 
 // chunkReader returns each chunk from its own Read call, then blocks on the

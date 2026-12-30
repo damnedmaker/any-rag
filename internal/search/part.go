@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/szymonrychu/any-rag/internal/markdown"
+	"github.com/damnedmaker/any-rag/internal/markdown"
 )
 
 // minWordRunes is the shortest query word BestPiece looks for.

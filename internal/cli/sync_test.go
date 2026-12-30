@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/auth/authtest"
-	"github.com/szymonrychu/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/auth/authtest"
+	"github.com/damnedmaker/any-rag/internal/cli"
 )
 
 // syncServer runs serve with OIDC (tenant from the org claim, default tenant

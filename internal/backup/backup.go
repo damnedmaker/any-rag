@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/sync"
+	"github.com/damnedmaker/any-rag/internal/sync"
 )
 
 // Format is the archive format version this binary writes and reads.
