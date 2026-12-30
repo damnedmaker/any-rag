@@ -1,6 +1,6 @@
 # Install from a release zip
 
-Each release publishes one zip per platform (linux, darwin and windows on amd64 and arm64) and `checksums.txt` (SHA256) on the [releases page](https://github.com/damnedmaker/any-rag/releases). A zip holds the binary (`any-rag`, `any-rag.exe` on Windows), `LICENSE`, `README.md` and `THIRD_PARTY_NOTICES/`. Replace the version and platform below.
+Each release publishes one zip per platform (linux, darwin and windows on amd64 and arm64) and `checksums.txt` (SHA256) on the [releases page](https://github.com/damnedmaker/any-rag/releases). From v0.32.0 the release is signed with cosign; [Check a release](../../README.md#check-a-release) shows how to verify it. A zip holds the binary (`any-rag`, `any-rag.exe` on Windows), `LICENSE`, `README.md` and `THIRD_PARTY_NOTICES/`. Replace the version and platform below.
 
 ```sh
 version=0.28.2
