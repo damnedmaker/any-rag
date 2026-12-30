@@ -61,8 +61,8 @@ access:
     - {collection: "*", path: "**", read: [users], write: [users]}
 `);
 const env = { PATH: `${path.join(dir, "bin")}${path.delimiter}${process.env.PATH}`, HOME: home, LANG: "C.UTF-8" };
-const run = (command) =>
-  execFileSync("bash", ["-o", "pipefail", "-c", command], { env, cwd: demo, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trimEnd();
+const run = (command, cwd = demo) =>
+  execFileSync("bash", ["-e", "-o", "pipefail", "-c", command], { env, cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trimEnd();
 
 const documents = {
   "help/returns.md": `# Returns
@@ -153,8 +153,8 @@ function checkChunks(name, png) {
 }
 
 const files = [];
-const keep = (name, data) => {
-  if (data.length > 300_000) throw new Error(`${name} is ${data.length} bytes, over 300 kB`);
+const keep = (name, data, max = 300_000) => {
+  if (data.length > max) throw new Error(`${name} is ${data.length} bytes, over ${max / 1000} kB`);
   files.push([name, data]);
 };
 
@@ -239,7 +239,81 @@ const shots = [
   ["jobs", "/jobs", "tbody tr"],
 ];
 
-let srv, browser;
+// graph-large.png: this repository's public docs and release notes in a
+// database of their own, a collection per folder, their Markdown links as links.
+const large = path.join(home, "large");
+function seedLarge() {
+  const add = (file, text) => {
+    mkdirSync(path.dirname(path.join(large, file)), { recursive: true });
+    writeFileSync(path.join(large, file), text);
+  };
+  const at = new Map(); // repository path -> collection/path
+  for (const file of execFileSync("git", ["ls-files", "README.md", "docs/*.md"], { cwd: root, encoding: "utf8" }).trim().split("\n")) {
+    const folder = path.posix.dirname(file);
+    const collection = folder === "docs/reference/cli" ? "cli" : /^docs\/(quickstart|guides|running|reference)$/.exec(folder)?.[1] ?? "overview";
+    const name = file.endsWith("README.md") ? `${folder === "." ? "any-rag" : path.posix.basename(folder)}.md` : path.posix.basename(file);
+    at.set(file, `${collection}/${name}`);
+    add(`${collection}/${name}`, readFileSync(path.join(root, file), "utf8"));
+  }
+  const links = new Set();
+  for (const [file, from] of at) {
+    for (const [, target] of readFileSync(path.join(root, file), "utf8").matchAll(/\]\(([^)#\s]+\.md)(?:#[^)]*)?\)/g)) {
+      const to = at.get(path.posix.join(path.posix.dirname(file), target));
+      if (to && to !== from) links.add(`${from} ${to}`);
+    }
+  }
+  let newer;
+  for (const section of readFileSync(path.join(root, "CHANGELOG.md"), "utf8").split(/^(?=## v)/m).slice(1)) {
+    const release = `releases/${section.split(/\s+/)[1]}.md`;
+    add(release, section);
+    if (newer) links.add(`${newer} ${release} --relation supersedes`);
+    newer = release;
+  }
+  const collections = ["overview", "quickstart", "guides", "running", "reference", "cli", "releases"];
+  add(".any-rag/config.yaml", readFileSync(path.join(demo, ".any-rag", "config.yaml"), "utf8")
+    .replace("data.db", "large.db")
+    .replace(/collections:\n[\s\S]*(?=access:)/, `collections:\n${collections.map((c) => `  - {name: ${c}, embedder: minilm}\n`).join("")}`));
+  run([...collections.map((c) => `any-rag ingest ${c} --collection ${c}`), ...[...links].map((l) => `any-rag link ${l}`)].join(" >/dev/null\n"), large);
+}
+
+async function ui(cwd) {
+  const port = await new Promise((res, rej) => {
+    const s = net.createServer();
+    s.once("error", rej);
+    s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => res(port)); });
+  });
+  const base = `http://127.0.0.1:${port}`;
+  const p = spawn(path.join(dir, "bin", "any-rag"), ["ui", "--listen", `127.0.0.1:${port}`], { env, cwd, stdio: ["ignore", "inherit", "inherit"] });
+  servers.push(p);
+  for (let i = 0; ; i++) {
+    if (p.exitCode !== null || i === 300) throw new Error("ui not ready");
+    try { if ((await fetch(base + "/collections")).ok) return base; } catch { /* not yet */ }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
+async function shot(page, name, max) {
+  checkWords(name, await page.evaluate(() =>
+    [document.title, document.body.textContent, ...[...document.querySelectorAll("input, textarea, select")].map((e) => e.value)].join("\n")));
+  const png = await page.screenshot({ animations: "disabled", caret: "hide" });
+  checkChunks(name, png);
+  keep(`${name}.png`, png, max);
+}
+
+async function largeShot() {
+  seedLarge();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: "en-US", reducedMotion: "reduce" });
+  // The layout starts from random places: seeded, so it is the same each run.
+  await page.addInitScript(() => { let n = 23; Math.random = () => (n = (n * 48271) % 2147483647) / 2147483647; });
+  await page.goto(`${await ui(large)}/graph?limit=200`, { waitUntil: "networkidle" });
+  await page.locator("#gstat:not(:empty)").waitFor();
+  await page.click("#gfull");
+  await page.waitForTimeout(1000); // the fit animates
+  await shot(page, "graph-large", 600_000); // a hundred nodes do not fit 300 kB
+  console.log(`screenshots: graph-large shows ${await page.textContent("#gstat")}`);
+}
+
+let browser;
 try {
   run("any-rag models pull");
   run("any-rag ingest handbook --collection handbook");
@@ -247,18 +321,7 @@ try {
   // After them, as the sync edits a document.
   await oidcShot();
 
-  const port = await new Promise((res, rej) => {
-    const s = net.createServer();
-    s.once("error", rej);
-    s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => res(port)); });
-  });
-  const base = `http://127.0.0.1:${port}`;
-  srv = spawn(path.join(dir, "bin", "any-rag"), ["ui", "--listen", `127.0.0.1:${port}`], { env, cwd: demo, stdio: ["ignore", "inherit", "inherit"] });
-  for (let i = 0; ; i++) {
-    if (srv.exitCode !== null || i === 300) throw new Error("ui not ready");
-    try { if ((await fetch(base + "/collections")).ok) break; } catch { /* not yet */ }
-    await new Promise((r) => setTimeout(r, 100));
-  }
+  const base = await ui(demo);
 
   browser = await chromium.launch({ env });
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC", reducedMotion: "reduce" });
@@ -267,13 +330,10 @@ try {
     const res = await page.goto(base + route, { waitUntil: "networkidle" });
     if (!res.ok()) throw new Error(`${name}: ${route} answered ${res.status()}`);
     await page.locator(ready).first().waitFor();
-    checkWords(name, await page.evaluate(() =>
-      [document.title, document.body.textContent, ...[...document.querySelectorAll("input, textarea, select")].map((e) => e.value)].join("\n")));
-    const png = await page.screenshot({ animations: "disabled", caret: "hide" });
-    checkChunks(name, png);
-    keep(`${name}.png`, png);
+    await shot(page, name);
   }
   await syncShot();
+  await largeShot();
   // Write only when every picture passed.
   const taken = files.map(([name]) => name).sort().join(" ");
   if (taken !== [...names].sort().join(" ")) throw new Error(`pictures.txt does not list what was taken: ${taken}`);
@@ -285,7 +345,6 @@ try {
   }
 } finally {
   if (browser) await browser.close();
-  srv?.kill();
   for (const p of servers) p.kill();
   rmSync(dir, { recursive: true, force: true });
 }
