@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Postgres: waiting for job notifications no longer hangs when its context is already cancelled at the start.
 - ci: checkouts that push nothing no longer keep the repository token on disk.
 - ci: the label-gated jobs (`test-macos`, `local-model`) moved to the `ci-labeled` workflow, so adding a label no longer reports the jobs of `ci` as skipped.
 

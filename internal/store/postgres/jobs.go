@@ -62,6 +62,7 @@ func listen(ctx context.Context, db *sql.DB, wake chan<- struct{}) error {
 			case <-time.After(time.Second):
 			}
 		}
+		once.Do(func() { ready <- ctx.Err() }) // ctx was done before the first attempt
 	}()
 	return <-ready
 }
