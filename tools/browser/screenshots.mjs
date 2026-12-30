@@ -1,9 +1,10 @@
 // Takes the pictures of the web UI (PNG) and of the CLI and MCP steps (SVG
 // with the same text as .txt) into dist/web-screenshots (what CI uploads) and
 // docs/images (what is committed), from a throwaway demo
-// on loopback: invented documents of a small web shop, empty HOME and data dir,
-// no ANY_* settings from outside, no tokens. ANY_DOCS_DENYLIST may name a file
-// of words that must not be pictured, one per line.
+// on loopback: invented documents of a small web shop (graph-large.png: this
+// repository's own public docs), empty HOME and data dir, no ANY_* settings from
+// outside, no tokens. ANY_DOCS_DENYLIST may name a file of words that must not
+// be pictured, one per line.
 import { chromium } from "playwright-core";
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -241,6 +242,7 @@ const shots = [
 
 // graph-large.png: this repository's public docs and release notes in a
 // database of their own, a collection per folder, their Markdown links as links.
+// Releases stop at v0.32.0, so that new ones do not grow the picture past its limit.
 const large = path.join(home, "large");
 function seedLarge() {
   const add = (file, text) => {
@@ -264,7 +266,9 @@ function seedLarge() {
   }
   let newer;
   for (const section of readFileSync(path.join(root, "CHANGELOG.md"), "utf8").split(/^(?=## v)/m).slice(1)) {
-    const release = `releases/${section.split(/\s+/)[1]}.md`;
+    const version = section.split(/\s+/)[1];
+    if (version.localeCompare("v0.32.0", "en", { numeric: true }) > 0) continue;
+    const release = `releases/${version}.md`;
     add(release, section);
     if (newer) links.add(`${newer} ${release} --relation supersedes`);
     newer = release;

@@ -37,7 +37,7 @@ The graph is drawn by cytoscape.js with the fcose force layout (layout-base, cos
 
 The map of a larger set, fullscreen: the documentation and release notes of any-rag itself, a collection per folder.
 
-![Web UI: the fullscreen graph map of 113 documents colored by collection, joined by links and semantic edges](../images/graph-large.png)
+![Web UI: the fullscreen graph map of more than a hundred documents colored by collection, joined by links and semantic edges](../images/graph-large.png)
 
 ```sh ci
 cd examples/web-ui
