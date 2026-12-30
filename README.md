@@ -46,6 +46,25 @@ any-rag search "how are hits cited" --collection notes
 
 Next: [step 2, an agent over MCP](docs/quickstart/mcp-stdio.md).
 
+### Check a release
+
+From v0.32.0 the image, the Helm chart and the release files are signed by this repository's release workflow. With cosign 3, set the version you use; each command fails unless the signature matches:
+
+```sh
+version=0.32.0
+signer="--certificate-identity=https://github.com/damnedmaker/any-rag/.github/workflows/release.yml@refs/tags/v$version"
+issuer="--certificate-oidc-issuer=https://token.actions.githubusercontent.com"
+
+cosign verify "$signer" "$issuer" "ghcr.io/damnedmaker/any-rag:$version"
+cosign verify "$signer" "$issuer" "ghcr.io/damnedmaker/charts/any-rag:$version"
+
+base="https://github.com/damnedmaker/any-rag/releases/download/v$version"
+curl -fsSLO "$base/checksums.txt" -O "$base/checksums.txt.sigstore.json"
+cosign verify-blob "$signer" "$issuer" --bundle checksums.txt.sigstore.json checksums.txt
+```
+
+Then `sha256sum --check --ignore-missing checksums.txt` checks the zips and software lists (`*.sbom.json`) you downloaded. The image carries its software list as a BuildKit SBOM attestation.
+
 ## When not to use it
 
 - Your documents are PDFs, scans or office files: any-rag reads Markdown only.

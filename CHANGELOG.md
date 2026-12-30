@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
+## v0.32.0 - 2026-12-30
 
+- The image, the Helm chart and `checksums.txt` are signed with cosign (keyless); the README says how to check them. The image has the label `io.modelcontextprotocol.server.name`.
 - Postgres: waiting for job notifications no longer hangs when its context is already cancelled at the start.
 - ci: checkouts that push nothing no longer keep the repository token on disk.
 - ci: the label-gated jobs (`test-macos`, `local-model`) moved to the `ci-labeled` workflow, so adding a label no longer reports the jobs of `ci` as skipped.
-- Go module path is now `github.com/damnedmaker/any-rag`; `go install` with the new path works from the next release on.
+- Go module path is now `github.com/damnedmaker/any-rag`; `go install` with the new path works from this release on.
 
 ## v0.31.1 - 2026-12-29
 

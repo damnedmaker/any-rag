@@ -15,7 +15,7 @@ bad() { echo "hygiene: $*" >&2; fail=1; }
 # checked. github.com and the registries are limited to the owner paths this
 # project uses; Go module paths in .go, go.mod and go.sum are covered by
 # `go list -m all` below and the licenses job.
-public='www.apache.org|json-schema.org|huggingface.co|www.w3.org'
+public='www.apache.org|json-schema.org|huggingface.co|www.w3.org|token.actions.githubusercontent.com' # token.actions: the signing issuer in README
 # The README lists the other any projects, one line each, so it alone may also
 # link their public repositories. Links only: the module check below still holds.
 siblings='any-skills|any-secrets|any-agents-session-operator|any-agents-matrix-connector'
