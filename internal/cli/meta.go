@@ -10,7 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // parseMeta turns "key=value" arguments into a map; the value may be empty

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/engine"
+	"github.com/damnedmaker/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/engine"
 )
 
 const skillsCfg = metaCfg + "meta:\n  fields:\n    - {name: task-uid, description: uid of the owning task}\nskills:\n  items:\n    - {name: extra, description: extra skill, content: \"extra body\"}\n"

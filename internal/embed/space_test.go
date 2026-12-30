@@ -3,7 +3,7 @@ package embed_test
 import (
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/embed"
 )
 
 func baseSpace() embed.Space {

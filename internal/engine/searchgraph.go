@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/search"
-	"github.com/szymonrychu/any-rag/internal/store"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/search"
+	"github.com/damnedmaker/any-rag/internal/store"
 )
 
 // methodSet is the requested search methods (all when none were given).

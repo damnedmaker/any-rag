@@ -16,16 +16,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/migrations"
+	"github.com/damnedmaker/any-rag/internal/queue"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
+	"github.com/damnedmaker/any-rag/internal/store/postgres"
+	"github.com/damnedmaker/any-rag/internal/store/sqlite"
+	"github.com/damnedmaker/any-rag/internal/store/storetest"
 	"github.com/google/uuid"
 	"github.com/pgvector/pgvector-go"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/migrations"
-	"github.com/szymonrychu/any-rag/internal/queue"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
-	"github.com/szymonrychu/any-rag/internal/store/postgres"
-	"github.com/szymonrychu/any-rag/internal/store/sqlite"
-	"github.com/szymonrychu/any-rag/internal/store/storetest"
 )
 
 // open returns a store on its own fresh database inside the server named by

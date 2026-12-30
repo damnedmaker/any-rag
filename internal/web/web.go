@@ -25,8 +25,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-rag/internal/api"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/api"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 //go:embed templates/*.html

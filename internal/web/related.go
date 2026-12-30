@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // relatedShown is how many related documents a search result card lists

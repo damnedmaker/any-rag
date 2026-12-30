@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/client"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/login"
-	"github.com/szymonrychu/any-rag/internal/login/logintest"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/client"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/login"
+	"github.com/damnedmaker/any-rag/internal/login/logintest"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 func newClient(t *testing.T, h http.HandlerFunc, token string) *client.Service {

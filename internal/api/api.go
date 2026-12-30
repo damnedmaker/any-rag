@@ -12,8 +12,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/metrics"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/metrics"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // Authenticator derives the principal of a request: rag.ErrUnauthenticated

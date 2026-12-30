@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/models"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/models"
 )
 
 // batchSize bounds how many texts one forward pass sees: the pure-Go backend

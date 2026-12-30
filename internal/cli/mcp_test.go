@@ -22,7 +22,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/szymonrychu/any-rag/internal/auth/authtest"
+	"github.com/damnedmaker/any-rag/internal/auth/authtest"
 )
 
 // mcpCall calls a tool and decodes its structured result into out; it

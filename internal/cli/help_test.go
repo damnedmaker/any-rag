@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/cli"
 )
 
 // TestEveryCommandAnswersHelp covers AC4: it walks the real command tree and

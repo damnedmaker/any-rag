@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/auth"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/engine"
-	"github.com/szymonrychu/any-rag/internal/login"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/auth"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/engine"
+	"github.com/damnedmaker/any-rag/internal/login"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // TestDexLogin signs in through a running Dex (testdata/dex.yaml, started by

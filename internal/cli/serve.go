@@ -14,16 +14,16 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-rag/internal/api"
-	"github.com/szymonrychu/any-rag/internal/auth"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/engine"
-	"github.com/szymonrychu/any-rag/internal/mcpserver"
-	"github.com/szymonrychu/any-rag/internal/metrics"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/tenancyfeed"
-	"github.com/szymonrychu/any-rag/internal/version"
-	"github.com/szymonrychu/any-rag/internal/web"
+	"github.com/damnedmaker/any-rag/internal/api"
+	"github.com/damnedmaker/any-rag/internal/auth"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/engine"
+	"github.com/damnedmaker/any-rag/internal/mcpserver"
+	"github.com/damnedmaker/any-rag/internal/metrics"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/tenancyfeed"
+	"github.com/damnedmaker/any-rag/internal/version"
+	"github.com/damnedmaker/any-rag/internal/web"
 )
 
 func newServeCmd(deps *rootDeps) *cobra.Command {

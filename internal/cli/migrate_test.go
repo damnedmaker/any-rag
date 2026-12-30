@@ -12,8 +12,8 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	_ "modernc.org/sqlite"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
-	"github.com/szymonrychu/any-rag/internal/migrations"
+	"github.com/damnedmaker/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/migrations"
 )
 
 type migrateOut struct {

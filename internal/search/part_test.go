@@ -3,8 +3,8 @@ package search_test
 import (
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/markdown"
-	"github.com/szymonrychu/any-rag/internal/search"
+	"github.com/damnedmaker/any-rag/internal/markdown"
+	"github.com/damnedmaker/any-rag/internal/search"
 )
 
 func TestBestPiece(t *testing.T) {

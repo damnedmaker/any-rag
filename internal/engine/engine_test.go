@@ -15,14 +15,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/engine"
+	"github.com/damnedmaker/any-rag/internal/models"
+	"github.com/damnedmaker/any-rag/internal/queue"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
 	"github.com/google/uuid"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/engine"
-	"github.com/szymonrychu/any-rag/internal/models"
-	"github.com/szymonrychu/any-rag/internal/queue"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
 )
 
 // stub is a deterministic bag-of-words embedder: each word adds to the

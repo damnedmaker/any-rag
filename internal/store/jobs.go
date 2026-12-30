@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/damnedmaker/any-rag/internal/queue"
+	"github.com/damnedmaker/any-rag/internal/rag"
 	"github.com/google/uuid"
-	"github.com/szymonrychu/any-rag/internal/queue"
-	"github.com/szymonrychu/any-rag/internal/rag"
 )
 
 // JobsDialect holds what differs between the SQL dialects for the jobs table.

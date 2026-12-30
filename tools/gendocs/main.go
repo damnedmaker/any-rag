@@ -18,11 +18,11 @@ import (
 	"github.com/spf13/cobra/doc"
 	"gopkg.in/yaml.v3"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
-	"github.com/szymonrychu/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/config"
 )
 
-const modulePath = "github.com/szymonrychu/any-rag"
+const modulePath = "github.com/damnedmaker/any-rag"
 
 func main() {
 	if err := generate(".", filepath.Join("docs", "reference")); err != nil {

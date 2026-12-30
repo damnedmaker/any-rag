@@ -4,6 +4,7 @@
 
 - ci: checkouts that push nothing no longer keep the repository token on disk.
 - ci: the label-gated jobs (`test-macos`, `local-model`) moved to the `ci-labeled` workflow, so adding a label no longer reports the jobs of `ci` as skipped.
+- Go module path is now `github.com/damnedmaker/any-rag`; `go install` with the new path works from the next release on.
 
 ## v0.31.1 - 2026-12-29
 

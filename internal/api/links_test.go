@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/api"
-	"github.com/szymonrychu/any-rag/internal/client"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/api"
+	"github.com/damnedmaker/any-rag/internal/client"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // linkFixture serves an engine over HTTP and ingests docs/b.md, docs/c.md and

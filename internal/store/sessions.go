@@ -6,7 +6,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/oidcsession"
+	"github.com/damnedmaker/any-rag/internal/oidcsession"
 )
 
 // SessionsSQL is the store of the web UI's browser sessions (ui_sessions) over

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/config"
 )
 
 func writeYAML(t *testing.T, body string) string {

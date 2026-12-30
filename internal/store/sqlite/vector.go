@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
 	_ "modernc.org/sqlite/vec" // registers sqlite-vec (vec0) on every connection
 )
 

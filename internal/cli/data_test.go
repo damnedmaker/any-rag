@@ -3,7 +3,7 @@ package cli_test
 import (
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/cli"
 )
 
 func TestSearchRejectsABlankQueryAsUsage(t *testing.T) {

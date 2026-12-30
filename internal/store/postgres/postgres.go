@@ -15,14 +15,14 @@ import (
 	"math"
 	"time"
 
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/migrations"
+	"github.com/damnedmaker/any-rag/internal/oidcsession"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib" // also registers the "pgx" driver
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/migrations"
-	"github.com/szymonrychu/any-rag/internal/oidcsession"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
 )
 
 // Store is the Postgres-backed store.Store.

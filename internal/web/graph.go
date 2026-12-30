@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // allMethods is the full retrieval set, the default of the search form.

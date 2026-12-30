@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // ErrInvalid marks an error caused by invalid configuration; the CLI maps it to

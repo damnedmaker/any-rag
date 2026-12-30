@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/oidcsession"
+	"github.com/damnedmaker/any-rag/internal/oidcsession"
 )
 
 // Memory is a Store in a map.

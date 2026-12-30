@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-rag/docs/reference"
-	"github.com/szymonrychu/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/docs/reference"
+	"github.com/damnedmaker/any-rag/internal/config"
 )
 
 // addConfigFlags registers the global flags that feed config.Load.

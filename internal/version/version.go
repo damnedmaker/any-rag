@@ -4,7 +4,7 @@ package version
 
 import "runtime/debug"
 
-// Set via -ldflags "-X github.com/szymonrychu/any-rag/internal/version.Version=...".
+// Set via -ldflags "-X github.com/damnedmaker/any-rag/internal/version.Version=...".
 var (
 	Version = ""
 	Commit  = ""

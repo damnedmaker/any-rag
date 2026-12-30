@@ -50,7 +50,7 @@ hits=$(git grep -nIiE "$forbidden" -- . ':!internal/web/static/' ':!tools/browse
 
 # AC22: no module of the owner other than this one.
 mod=$(go list -m)
-others=$(go list -m all | awk '{print $1}' | grep -E '^github\.com/szymonrychu/' | grep -vx "$mod" || true)
+others=$(go list -m all | awk '{print $1}' | grep -E '^github\.com/(damnedmaker|szymonrychu)/' | grep -vx "$mod" || true)
 [ -z "$others" ] || bad "depends on sibling modules: $others"
 
 # AC25: project files, mise tasks, release headings.

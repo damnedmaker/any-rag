@@ -7,8 +7,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
 )
 
 var backupDialect = store.BackupDialect{

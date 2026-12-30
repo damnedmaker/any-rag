@@ -7,14 +7,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/access"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/engine"
-	"github.com/szymonrychu/any-rag/internal/queue"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
-	"github.com/szymonrychu/any-rag/internal/store/sqlite"
+	"github.com/damnedmaker/any-rag/internal/access"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/engine"
+	"github.com/damnedmaker/any-rag/internal/queue"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
+	"github.com/damnedmaker/any-rag/internal/store/sqlite"
 )
 
 func accessCfg(read string) config.Access {

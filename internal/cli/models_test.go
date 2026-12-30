@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
-	"github.com/szymonrychu/any-rag/internal/models"
+	"github.com/damnedmaker/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/models"
 )
 
 func modelsCLI(t *testing.T, cache, served string, args ...string) (string, error) {
