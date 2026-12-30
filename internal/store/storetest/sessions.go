@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/auth/authtest"
-	"github.com/szymonrychu/any-rag/internal/oidcsession"
-	sessiontest "github.com/szymonrychu/any-rag/internal/oidcsession/storetest"
+	"github.com/damnedmaker/any-rag/internal/auth/authtest"
+	"github.com/damnedmaker/any-rag/internal/oidcsession"
+	sessiontest "github.com/damnedmaker/any-rag/internal/oidcsession/storetest"
 )
 
 // RunSessions runs the session store contract and the browser-going-away case

@@ -22,12 +22,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/migrations"
+	"github.com/damnedmaker/any-rag/internal/oidcsession"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
 	"github.com/google/uuid"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/migrations"
-	"github.com/szymonrychu/any-rag/internal/oidcsession"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
 	_ "modernc.org/sqlite" // registers the "sqlite" driver
 )
 

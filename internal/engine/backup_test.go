@@ -11,13 +11,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/backup"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/engine"
-	"github.com/szymonrychu/any-rag/internal/migrations"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
+	"github.com/damnedmaker/any-rag/internal/backup"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/engine"
+	"github.com/damnedmaker/any-rag/internal/migrations"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
 )
 
 func admin(e interface{ LocalPrincipal() rag.Principal }) rag.Principal {

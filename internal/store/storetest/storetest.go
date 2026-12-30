@@ -12,11 +12,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/access"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
+	"github.com/damnedmaker/any-rag/internal/access"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
 )
 
 // Opener returns a fresh, empty, migrated store and closes it at test end.

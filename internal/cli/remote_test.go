@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/auth/authtest"
-	"github.com/szymonrychu/any-rag/internal/cli"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/auth/authtest"
+	"github.com/damnedmaker/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // With remote.url set, data commands run against the remote: the token comes

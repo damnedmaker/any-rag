@@ -33,7 +33,7 @@ The web UI searching a small demo shop's documents:
 
 Install with Go (no cgo), from a [release zip](docs/running/install.md), or use the image `ghcr.io/damnedmaker/any-rag`:
 
-    go install github.com/szymonrychu/any-rag/cmd/any-rag@latest
+    go install github.com/damnedmaker/any-rag/cmd/any-rag@latest
 
 Then, from a checkout of this repository ([step 1](docs/quickstart/local-cli.md); the first run downloads the 90 MB embedding model):
 

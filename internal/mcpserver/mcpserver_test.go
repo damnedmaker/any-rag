@@ -15,8 +15,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/szymonrychu/any-rag/internal/mcpserver"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/mcpserver"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // nilService panics on any call: every case below must be rejected before it

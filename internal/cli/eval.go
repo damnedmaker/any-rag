@@ -14,8 +14,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-rag/internal/eval"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/eval"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // evalReport holds the per-query scores of each method set; it is what

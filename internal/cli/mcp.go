@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-rag/internal/mcpserver"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/mcpserver"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 func newMCPCmd(deps *rootDeps) *cobra.Command {

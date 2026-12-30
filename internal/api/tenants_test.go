@@ -10,14 +10,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/api"
-	"github.com/szymonrychu/any-rag/internal/auth"
-	"github.com/szymonrychu/any-rag/internal/auth/authtest"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/engine"
-	"github.com/szymonrychu/any-rag/internal/mcpserver"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/api"
+	"github.com/damnedmaker/any-rag/internal/auth"
+	"github.com/damnedmaker/any-rag/internal/auth/authtest"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/engine"
+	"github.com/damnedmaker/any-rag/internal/mcpserver"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 func TestTenantsAreSelectedByTokenGroupsAndIsolated(t *testing.T) {

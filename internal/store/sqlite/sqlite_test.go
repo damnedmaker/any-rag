@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/embed"
-	"github.com/szymonrychu/any-rag/internal/store"
-	"github.com/szymonrychu/any-rag/internal/store/sqlite"
-	"github.com/szymonrychu/any-rag/internal/store/storetest"
+	"github.com/damnedmaker/any-rag/internal/embed"
+	"github.com/damnedmaker/any-rag/internal/store"
+	"github.com/damnedmaker/any-rag/internal/store/sqlite"
+	"github.com/damnedmaker/any-rag/internal/store/storetest"
 )
 
 func open(t *testing.T) store.Store { return openWith(t) }

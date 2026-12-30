@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/cli"
 )
 
 func TestSignalContextCancelsThenReleasesHandler(t *testing.T) {

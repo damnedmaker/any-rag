@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/models"
+	"github.com/damnedmaker/any-rag/internal/models"
 )
 
 const rev = "abc123"

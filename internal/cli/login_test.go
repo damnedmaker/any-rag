@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/auth/authtest"
-	"github.com/szymonrychu/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/auth/authtest"
+	"github.com/damnedmaker/any-rag/internal/cli"
 )
 
 // idpRemote answers whoami only to a bearer token minted by the test IdP and

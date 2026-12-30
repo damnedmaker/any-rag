@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/client"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/client"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // metaFixture serves an engine as principals chosen by the X-Groups header

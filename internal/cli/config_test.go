@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/cli"
-	"github.com/szymonrychu/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/cli"
+	"github.com/damnedmaker/any-rag/internal/config"
 )
 
 func runCLI(t *testing.T, args ...string) (string, error) {

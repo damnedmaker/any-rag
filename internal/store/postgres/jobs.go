@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/damnedmaker/any-rag/internal/store"
 	"github.com/jackc/pgx/v5/stdlib"
-	"github.com/szymonrychu/any-rag/internal/store"
 )
 
 // jobsChannel carries the LISTEN/NOTIFY wake-up hint; polling stays the truth.

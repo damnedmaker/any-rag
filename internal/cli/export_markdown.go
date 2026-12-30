@@ -12,8 +12,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/sync"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/sync"
 )
 
 // exportMarkdown writes every readable live document of the collections (all

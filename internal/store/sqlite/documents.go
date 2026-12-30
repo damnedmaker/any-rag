@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/damnedmaker/any-rag/internal/access"
+	"github.com/damnedmaker/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/store"
 	"github.com/google/uuid"
-	"github.com/szymonrychu/any-rag/internal/access"
-	"github.com/szymonrychu/any-rag/internal/rag"
-	"github.com/szymonrychu/any-rag/internal/store"
 )
 
 // readACL is the read-group join on documents aliased d; ?n is the admin flag

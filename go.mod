@@ -1,4 +1,4 @@
-module github.com/szymonrychu/any-rag
+module github.com/damnedmaker/any-rag
 
 go 1.27.0
 

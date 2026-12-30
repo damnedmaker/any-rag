@@ -6,7 +6,7 @@ import (
 	"cmp"
 	"slices"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // RRFK is the reciprocal rank fusion constant (Cormack et al. 2009).

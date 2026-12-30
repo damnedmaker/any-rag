@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/backup"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/engine"
+	"github.com/damnedmaker/any-rag/internal/backup"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/engine"
 )
 
 func TestOpenRefusesNewerDatabase(t *testing.T) {

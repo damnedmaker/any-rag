@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/markdown"
+	"github.com/damnedmaker/any-rag/internal/markdown"
 )
 
 // ErrForbidden means the principal lacks a write group for the target, or a

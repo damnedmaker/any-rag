@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // Format is the record format version carried by every manifest.

@@ -3,7 +3,7 @@ package mcpserver
 import (
 	"encoding/json"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // The limit of the document text in one tool answer: agent harnesses cut or

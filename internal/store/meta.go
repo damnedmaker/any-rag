@@ -9,7 +9,7 @@ import (
 	"maps"
 	"time"
 
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 // MetaFind asks for the live readable documents holding Key (and Value, when

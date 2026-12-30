@@ -6,10 +6,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/szymonrychu/any-rag/internal/client"
-	"github.com/szymonrychu/any-rag/internal/config"
-	"github.com/szymonrychu/any-rag/internal/login"
-	"github.com/szymonrychu/any-rag/internal/rag"
+	"github.com/damnedmaker/any-rag/internal/client"
+	"github.com/damnedmaker/any-rag/internal/config"
+	"github.com/damnedmaker/any-rag/internal/login"
+	"github.com/damnedmaker/any-rag/internal/rag"
 )
 
 func TestOpenSendsTheTokenCachedByLoginAndConfigTokenWins(t *testing.T) {
