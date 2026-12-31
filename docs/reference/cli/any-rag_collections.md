@@ -5,8 +5,8 @@ List, create and delete collections
 ### Options
 
 ```
-  -h, --help            help for collections
-  -o, --output string   output format: text or json (default "text")
+  -h, --help[=true|false]   help for collections
+  -o, --output string       output format: text or json (default "text")
 ```
 
 ### Options inherited from parent commands

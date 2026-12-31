@@ -15,9 +15,9 @@ any-rag ui [flags]
 ### Options
 
 ```
-  -h, --help            help for ui
-      --insecure        allow a non-loopback listen address without authentication
-      --listen string   listen address (overrides server.listen)
+  -h, --help[=true|false]       help for ui
+      --insecure[=true|false]   allow a non-loopback listen address without authentication
+      --listen string           listen address (overrides server.listen)
 ```
 
 ### Options inherited from parent commands

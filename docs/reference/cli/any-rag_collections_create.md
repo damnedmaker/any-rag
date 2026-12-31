@@ -11,7 +11,7 @@ any-rag collections create <name> [flags]
 ```
       --embedder string       name of a configured embedder (required)
       --fts-language string   full-text search language (default simple)
-  -h, --help                  help for create
+  -h, --help[=true|false]     help for create
 ```
 
 ### Options inherited from parent commands

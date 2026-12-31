@@ -9,10 +9,10 @@ any-rag jobs list [flags]
 ### Options
 
 ```
-  -h, --help            help for list
-      --kind string     only jobs of this kind
-      --limit int       maximum jobs (0 for the default)
-      --status string   only jobs in this status (queued, running, done, failed, dead)
+  -h, --help[=true|false]   help for list
+      --kind string         only jobs of this kind
+      --limit int           maximum jobs (0 for the default)
+      --status string       only jobs in this status (queued, running, done, failed, dead)
 ```
 
 ### Options inherited from parent commands

@@ -9,8 +9,8 @@ any-rag links <collection>/<path> [flags]
 ### Options
 
 ```
-  -h, --help            help for links
-  -o, --output string   output format: text or json (default "text")
+  -h, --help[=true|false]   help for links
+  -o, --output string       output format: text or json (default "text")
 ```
 
 ### Options inherited from parent commands

@@ -16,9 +16,9 @@ any-rag admin import <backup.tar.gz> [--replace] [flags]
 ### Options
 
 ```
-  -h, --help            help for import
-  -o, --output string   output format: text or json (default "text")
-      --replace         wipe the database (every tenant) before restoring
+  -h, --help[=true|false]      help for import
+  -o, --output string          output format: text or json (default "text")
+      --replace[=true|false]   wipe the database (every tenant) before restoring
 ```
 
 ### Options inherited from parent commands

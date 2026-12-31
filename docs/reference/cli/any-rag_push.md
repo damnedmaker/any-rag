@@ -29,14 +29,14 @@ any-rag push --collection <name> [--remote <url>] [flags]
 ### Options
 
 ```
-      --collection string   collection to sync (required)
-      --dry-run             report what would change, write nothing, keep the cursor
-      --force               overwrite documents that changed on the remote
-      --full                read the feed from its start (after a 410); a pull mirrors the remote and removes local copies it no longer returns (try --dry-run first)
-  -h, --help                help for push
-  -o, --output string       output format: text or json (default "text")
-      --remote string       remote any-rag URL (default remote.url)
-      --skip                leave conflicting and forbidden documents and move the cursor past them
+      --collection string      collection to sync (required)
+      --dry-run[=true|false]   report what would change, write nothing, keep the cursor
+      --force[=true|false]     overwrite documents that changed on the remote
+      --full[=true|false]      read the feed from its start (after a 410); a pull mirrors the remote and removes local copies it no longer returns (try --dry-run first)
+  -h, --help[=true|false]      help for push
+  -o, --output string          output format: text or json (default "text")
+      --remote string          remote any-rag URL (default remote.url)
+      --skip[=true|false]      leave conflicting and forbidden documents and move the cursor past them
 ```
 
 ### Options inherited from parent commands

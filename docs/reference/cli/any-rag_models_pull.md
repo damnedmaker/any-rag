@@ -9,7 +9,7 @@ any-rag models pull [model...] [flags]
 ### Options
 
 ```
-  -h, --help   help for pull
+  -h, --help[=true|false]   help for pull
 ```
 
 ### Options inherited from parent commands

@@ -9,10 +9,10 @@ any-rag search <query> [flags]
 ### Options
 
 ```
-      --brief                only citation, score, heading and a short snippet of each hit
+      --brief[=true|false]   only citation, score, heading and a short snippet of each hit
       --collection strings   collection to search (repeatable; default all readable)
       --context int          neighbouring chunks on each side of a hit, 0 to 3 (JSON output only)
-  -h, --help                 help for search
+  -h, --help[=true|false]    help for search
       --k int                maximum hits (default 10)
       --methods strings      ranked lists to fuse: vector, lexical, graph (default [vector,lexical,graph])
   -o, --output string        output format: text or json (default "text")

@@ -16,9 +16,9 @@ any-rag admin export --out <backup.tar.gz> [flags]
 ### Options
 
 ```
-  -h, --help            help for export
-      --out string      archive file to write (required)
-  -o, --output string   output format: text or json (default "text")
+  -h, --help[=true|false]   help for export
+      --out string          archive file to write (required)
+  -o, --output string       output format: text or json (default "text")
 ```
 
 ### Options inherited from parent commands

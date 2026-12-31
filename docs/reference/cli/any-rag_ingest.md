@@ -39,16 +39,16 @@ any-rag ingest <path|glob|-> ... [flags]
 
 ```
       --collection string           target collection (required)
-      --dry-run                     with --prune: list what would be removed, write nothing
-  -h, --help                        help for ingest
+      --dry-run[=true|false]        with --prune: list what would be removed, write nothing
+  -h, --help[=true|false]           help for ingest
       --internal-meta stringArray   set internal_meta key=value on every ingested document (repeatable)
       --link stringArray            link every ingested document to this existing <collection>/<path> (repeatable)
       --meta stringArray            set meta key=value on every ingested document (repeatable)
   -o, --output string               output format: text or json (default "text")
       --path string                 document path used for stdin (-) (default "stdin.md")
-      --prune                       also remove the documents this folder synced whose file is gone
+      --prune[=true|false]          also remove the documents this folder synced whose file is gone
       --relation string             relation of the --link links: relates_to, builds_on, derived_from, contradicts, supersedes or see_also (default relates_to)
-      --wait                        wait until the documents are embedded (--wait=false only queues them) (default true)
+      --wait[=true|false]           wait until the documents are embedded (--wait=false only queues them) (default true)
 ```
 
 ### Options inherited from parent commands

@@ -15,9 +15,9 @@ any-rag skills install [name...] [flags]
 ### Options
 
 ```
-      --dir string   directory that receives <name>/SKILL.md
-  -h, --help         help for install
-      --user         install into ~/.claude/skills
+      --dir string          directory that receives <name>/SKILL.md
+  -h, --help[=true|false]   help for install
+      --user[=true|false]   install into ~/.claude/skills
 ```
 
 ### Options inherited from parent commands
