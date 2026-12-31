@@ -37,6 +37,7 @@ RAG service, CLI and MCP server in a single binary
 * [any-rag pull](any-rag_pull.md)	 - Apply a remote's changes of a collection to the local database (the remote wins)
 * [any-rag push](any-rag_push.md)	 - Send the local changes of a collection to a remote
 * [any-rag search](any-rag_search.md)	 - Search chunks and print ranked hits with citations
+* [any-rag self-update](any-rag_self-update.md)	 - Replace this program with the newest release, or the one of --version
 * [any-rag serve](any-rag_serve.md)	 - Run the HTTP service (API and queue worker, per server.roles)
 * [any-rag skills](any-rag_skills.md)	 - Show and install the agent skills
 * [any-rag ui](any-rag_ui.md)	 - Run the web UI on the local machine (browses the remote when remote.url is set)

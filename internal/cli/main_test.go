@@ -1,15 +1,27 @@
 package cli_test
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"strings"
 	"testing"
+
+	"github.com/damnedmaker/any-rag/internal/cli"
 )
 
 // TestMain cuts every test off from the user's config and login, so none can
 // reach the server of whoever runs them.
 func TestMain(m *testing.M) {
+	// self-update tests run this binary as the new release.
+	switch os.Getenv(cli.ChildEnv) {
+	case "":
+	case "fail":
+		os.Exit(3)
+	default:
+		fmt.Println("child", os.Args[1:])
+		os.Exit(0)
+	}
 	for _, kv := range os.Environ() {
 		if n, _, _ := strings.Cut(kv, "="); strings.HasPrefix(n, "ANY_RAG_") && !strings.HasPrefix(n, "ANY_RAG_TEST_") {
 			_ = os.Unsetenv(n)

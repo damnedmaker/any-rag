@@ -90,6 +90,7 @@ Load order: defaults, merged YAML layers (lowest first: the user config dir file
 | `models.cache_dir` | `ANY_RAG_MODELS__CACHE_DIR` | string |  | Directory for downloaded local models; the user cache dir when empty. |
 | `log.level` | `ANY_RAG_LOG__LEVEL` | string | `info` | Log level: debug, info, warn or error. |
 | `log.format` | `ANY_RAG_LOG__FORMAT` | string | `text` | Log format: text or json. |
+| `update.notice` | `ANY_RAG_UPDATE__NOTICE` | bool | `true` | Look for a newer release on GitHub at most once a day and tell about it on stderr. Only release and go install builds look; nothing is sent but the request for the release page. |
 
 ## Redaction in `config show`
 
