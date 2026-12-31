@@ -20,7 +20,8 @@ public='www.apache.org|json-schema.org|huggingface.co|www.w3.org|token.actions.g
 # link their public repositories. Links only: the module check below still holds.
 siblings='any-skills|any-secrets|any-agents-session-operator|any-agents-matrix-connector'
 allowed_paths='github\.com/((damnedmaker|szymonrychu)/(any-rag|any-sdd)|gitleaks/gitleaks|google/go-licenses|segmentio/asm)|ghcr\.io/szymonrychu/(any-rag|charts)|ghcr\.io/damnedmaker/(any-rag|charts)|ghcr\.io/dexidp/dex|docker\.io/example/|gcr\.io/distroless/'
-tracked() { git ls-files -z -- . ':!internal/web/static/' ':!tools/browser/package-lock.json' "$@"; }
+# The selfupdate test data is a real signature with its trust root.
+tracked() { git ls-files -z -- . ':!internal/web/static/' ':!tools/browser/package-lock.json' ':!internal/selfupdate/testdata/*' "$@"; }
 scan() { tracked "$@" | xargs -0 grep -IhoE "$pat" | sort -u; }
 host_of() { sed -E 's#^https?://##; s#[/?\#].*##; s#.*@##; s#[^A-Za-z0-9.-].*##'; }
 pat='https?://[^][[:space:]"'"'"'<>()`]+'

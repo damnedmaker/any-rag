@@ -17,6 +17,7 @@ All packages are under `internal/` except `cmd/` and `tools/`.
 - `internal/queue`, `internal/ingest`, `internal/search`, `internal/sync`
 - `internal/auth`, `internal/api`, `internal/client`, `internal/mcpserver`, `internal/web`
 - `internal/metrics`: Prometheus instruments of `serve` (nil-safe: local commands pass none)
+- `internal/selfupdate`: finds, verifies (Sigstore) and installs a release; nothing of any-rag in it, the other any-* tools carry a copy
 - `internal/version`: build info injected via ldflags
 - `tools/gendocs`: generates config schema and CLI reference docs
 - `docs/reference`: the generated references; `embed.go` embeds `config.schema.json` for `config schema`

@@ -9,8 +9,8 @@ any-rag meta set <collection>/<path> key=value ... [flags]
 ### Options
 
 ```
-  -h, --help       help for set
-      --internal   change internal_meta (owned by an integration) instead of meta
+  -h, --help[=true|false]       help for set
+      --internal[=true|false]   change internal_meta (owned by an integration) instead of meta
 ```
 
 ### Options inherited from parent commands

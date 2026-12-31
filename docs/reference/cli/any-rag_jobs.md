@@ -5,8 +5,8 @@ Inspect queue jobs
 ### Options
 
 ```
-  -h, --help            help for jobs
-  -o, --output string   output format: text or json (default "text")
+  -h, --help[=true|false]   help for jobs
+  -o, --output string       output format: text or json (default "text")
 ```
 
 ### Options inherited from parent commands

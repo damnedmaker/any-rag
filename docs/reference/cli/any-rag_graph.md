@@ -10,7 +10,7 @@ any-rag graph [flags]
 
 ```
       --collection strings   collection to include (repeatable; default all readable)
-  -h, --help                 help for graph
+  -h, --help[=true|false]    help for graph
       --limit int            maximum documents, at most 200 (default 50)
   -o, --output string        output format: text or json (default "text")
 ```

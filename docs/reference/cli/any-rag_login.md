@@ -13,9 +13,9 @@ any-rag login [flags]
 ### Options
 
 ```
-      --browser   sign in through the browser (loopback redirect with PKCE)
-      --device    sign in with the device authorization grant (the default)
-  -h, --help      help for login
+      --browser[=true|false]   sign in through the browser (loopback redirect with PKCE)
+      --device[=true|false]    sign in with the device authorization grant (the default)
+  -h, --help[=true|false]      help for login
 ```
 
 ### Options inherited from parent commands

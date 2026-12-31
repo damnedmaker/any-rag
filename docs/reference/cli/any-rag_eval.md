@@ -22,7 +22,7 @@ any-rag eval -f cases.jsonl --collection <name> [flags]
       --collection string   collection to search (required)
       --compare string      the -o json output of an earlier run to compare against
   -f, --file string         cases file, JSON lines (required)
-  -h, --help                help for eval
+  -h, --help[=true|false]   help for eval
       --methods strings     method sets to run, each a +-joined set of vector, lexical, graph (default [vector+lexical,vector,lexical])
   -o, --output string       output format: text or json (default "text")
 ```

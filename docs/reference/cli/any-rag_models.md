@@ -5,7 +5,7 @@ Manage the local embedding model cache
 ### Options
 
 ```
-  -h, --help   help for models
+  -h, --help[=true|false]   help for models
 ```
 
 ### Options inherited from parent commands

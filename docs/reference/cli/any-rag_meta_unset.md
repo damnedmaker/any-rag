@@ -9,8 +9,8 @@ any-rag meta unset <collection>/<path> key ... [flags]
 ### Options
 
 ```
-  -h, --help       help for unset
-      --internal   change internal_meta (owned by an integration) instead of meta
+  -h, --help[=true|false]       help for unset
+      --internal[=true|false]   change internal_meta (owned by an integration) instead of meta
 ```
 
 ### Options inherited from parent commands

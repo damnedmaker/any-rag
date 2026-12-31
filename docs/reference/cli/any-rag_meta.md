@@ -5,8 +5,8 @@ Set, unset and find document meta (and internal meta)
 ### Options
 
 ```
-  -h, --help            help for meta
-  -o, --output string   output format: text or json (default "text")
+  -h, --help[=true|false]   help for meta
+  -o, --output string       output format: text or json (default "text")
 ```
 
 ### Options inherited from parent commands

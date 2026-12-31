@@ -21,7 +21,7 @@ any-rag export (--out <bundle.tar.gz> | --markdown <folder>) [flags]
 
 ```
       --collection strings   collection to export (repeatable; default all readable)
-  -h, --help                 help for export
+  -h, --help[=true|false]    help for export
       --markdown string      empty or new folder to write Markdown files into
       --out string           bundle file to write
   -o, --output string        output format: text or json (default "text")

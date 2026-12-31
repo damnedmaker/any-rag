@@ -5,8 +5,8 @@ Show and install the agent skills
 ### Options
 
 ```
-  -h, --help            help for skills
-  -o, --output string   output format: text or json (default "text")
+  -h, --help[=true|false]   help for skills
+  -o, --output string       output format: text or json (default "text")
 ```
 
 ### Options inherited from parent commands

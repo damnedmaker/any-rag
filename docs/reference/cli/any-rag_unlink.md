@@ -9,9 +9,9 @@ any-rag unlink <collection>/<path> <collection>/<path> [flags]
 ### Options
 
 ```
-  -h, --help              help for unlink
-  -o, --output string     output format: text or json (default "text")
-      --relation string   relation: relates_to, builds_on, derived_from, contradicts, supersedes or see_also (default relates_to)
+  -h, --help[=true|false]   help for unlink
+  -o, --output string       output format: text or json (default "text")
+      --relation string     relation: relates_to, builds_on, derived_from, contradicts, supersedes or see_also (default relates_to)
 ```
 
 ### Options inherited from parent commands

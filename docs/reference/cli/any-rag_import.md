@@ -18,9 +18,9 @@ any-rag import <bundle.tar.gz|-> [flags]
 
 ```
       --collection string   apply every file to this collection (default: the one each file names)
-  -h, --help                help for import
+  -h, --help[=true|false]   help for import
   -o, --output string       output format: text or json (default "text")
-      --wait                wait until the imported documents are embedded (default true)
+      --wait[=true|false]   wait until the imported documents are embedded (default true)
 ```
 
 ### Options inherited from parent commands

@@ -9,7 +9,7 @@ any-rag meta fields [flags]
 ### Options
 
 ```
-  -h, --help   help for fields
+  -h, --help[=true|false]   help for fields
 ```
 
 ### Options inherited from parent commands
