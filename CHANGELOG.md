@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## v0.33.0 - 2026-12-31
+
+### Added
+
+- `any-rag self-update` replaces the binary with the newest release, or the one of `--version`, after checking the Sigstore signature and the checksum; `--check` only prints the versions. After an update it migrates the local database if there is one and reminds you to run `skills install` again. It refuses in a container, and for `go install` and development builds. [Update](docs/running/install.md#update)
+- Release and `go install` binaries look for a newer release on GitHub at most once a day and print one line on stderr. `update.notice: false` (env `ANY_RAG_UPDATE__NOTICE`) turns it off.
+
+### Documentation
 
 - Docs: a picture of the graph page with the documentation of any-rag itself (`graph-large.png`).
 

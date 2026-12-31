@@ -19,7 +19,7 @@ public='www.apache.org|json-schema.org|huggingface.co|www.w3.org|token.actions.g
 # The README lists the other any projects, one line each, so it alone may also
 # link their public repositories. Links only: the module check below still holds.
 siblings='any-skills|any-secrets|any-agents-session-operator|any-agents-matrix-connector'
-allowed_paths='github\.com/((damnedmaker|szymonrychu)/(any-rag|any-sdd)|gitleaks/gitleaks|google/go-licenses|segmentio/asm)|ghcr\.io/szymonrychu/(any-rag|charts)|ghcr\.io/damnedmaker/(any-rag|charts)|ghcr\.io/dexidp/dex|docker\.io/example/|gcr\.io/distroless/'
+allowed_paths='github\.com/((damnedmaker|szymonrychu)/(any-rag|any-sdd)|gitleaks/gitleaks|google/go-licenses|segmentio/asm|cyberphone/json-canonicalization|in-toto/(attestation|in-toto-golang))|ghcr\.io/szymonrychu/(any-rag|charts)|ghcr\.io/damnedmaker/(any-rag|charts)|ghcr\.io/dexidp/dex|docker\.io/example/|gcr\.io/distroless/'
 # The selfupdate test data is a real signature with its trust root.
 tracked() { git ls-files -z -- . ':!internal/web/static/' ':!tools/browser/package-lock.json' ':!internal/selfupdate/testdata/*' "$@"; }
 scan() { tracked "$@" | xargs -0 grep -IhoE "$pat" | sort -u; }

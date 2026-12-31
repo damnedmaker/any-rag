@@ -35,6 +35,8 @@ Install with Go (no cgo), from a [release zip](docs/running/install.md), or use 
 
     go install github.com/damnedmaker/any-rag/cmd/any-rag@latest
 
+`any-rag self-update` replaces a release binary with the newest one, after checking its signature. Once a day the program looks for a newer release and says so on stderr; `update.notice: false` turns that off. [Update](docs/running/install.md#update)
+
 Then, from a checkout of this repository ([step 1](docs/quickstart/local-cli.md); the first run downloads the 90 MB embedding model):
 
 ```sh

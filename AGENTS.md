@@ -22,7 +22,7 @@ All packages are under `internal/` except `cmd/` and `tools/`.
 - `tools/gendocs`: generates config schema and CLI reference docs
 - `docs/reference`: the generated references; `embed.go` embeds `config.schema.json` for `config schema`
 
-Dependency direction: `cli`, `api`, `mcpserver` depend on `rag` only (plus `config`, `auth`); `cli` imports `engine` only where a command runs the local engine itself: `openService`, the `admin` commands, `migrate`, `sync`, `serve` and `ui`; `web` depends on `rag`
+Dependency direction: `cli`, `api`, `mcpserver` depend on `rag` only (plus `config`, `auth`); `cli` imports `engine` only where a command runs the local engine itself: `openService`, the `admin` commands, `migrate`, `sync`, `serve` and `ui`, plus `self-update` to see whether there is a database; `web` depends on `rag`
 and `api` (only for `api.Authenticator`, `api.ProtectedResource` and `api.DefaultMaxUpload`; `rag.ErrUnauthenticated` comes from `rag`, so the UI has no auth path of its own);
 `engine` and `client` implement `rag.Service`. Nothing outside `engine` imports `store`.
 
@@ -52,5 +52,7 @@ Build with `CGO_ENABLED=0`. No Docker daemon is assumed locally: container-backe
 - GitHub Actions are pinned by full commit SHA with a version comment.
 
 ## Releasing
+
+Every release of this CLI has `self-update`, and the binaries out there depend on it: keep the zip names, `checksums.txt`, `checksums.txt.sigstore.json`, the workflow name `release.yml` and the tags `vX.Y.Z` as they are, or older binaries cannot update.
 
 No manual step. In a PR, add `## vX.Y.Z - date` as the newest CHANGELOG section (move the Unreleased notes into it) and merge. When ci passes on main, `.github/workflows/tag.yml` creates the annotated tag vX.Y.Z on that commit (nothing happens if the tag exists) and dispatches `release.yml`, which publishes. If the tag exists but has no GitHub release, the next tag.yml run dispatches release; a failed release is re-run with `gh workflow run release.yml --ref vX.Y.Z`. v0.2.0 already has a tag and a release, so merging the auto-tag workflow triggers nothing. Never tag by hand.

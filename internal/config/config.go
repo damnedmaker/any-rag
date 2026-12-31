@@ -32,6 +32,7 @@ type Config struct {
 	Sync        Sync                `koanf:"sync" yaml:"sync"`               // Change feed.
 	Models      Models              `koanf:"models" yaml:"models"`           // Local models.
 	Log         Log                 `koanf:"log" yaml:"log"`                 // Logging.
+	Update      Update              `koanf:"update" yaml:"update"`           // Updates of the program.
 }
 
 // Database selects the store: sqlite or postgres.
@@ -196,6 +197,11 @@ type Remote struct {
 	Token string `koanf:"token" yaml:"token"` // Bearer token sent to the remote; normally set through ANY_RAG_REMOTE__TOKEN.
 }
 
+// Update configures how the program tells about its own releases.
+type Update struct {
+	Notice bool `koanf:"notice" yaml:"notice"` // Look for a newer release on GitHub at most once a day and tell about it on stderr. Only release and go install builds look; nothing is sent but the request for the release page.
+}
+
 // Has reports whether the server runs role r.
 func (s Server) Has(r Role) bool { return slices.Contains(s.Roles, string(r)) }
 
@@ -258,6 +264,7 @@ func Default() Config {
 		Sync:     Sync{TombstoneRetention: 2160 * time.Hour},
 		Log:      Log{Level: "info", Format: "text"},
 		Skills:   Skills{Instructions: true},
+		Update:   Update{Notice: true},
 		Auth:     Auth{OIDC: OIDC{TokenTypeCheck: TokenTypeBearer}, Claims: Claims{Groups: "groups"}},
 		Views:    Views{Listen: "127.0.0.1:8081"},
 		UI:       UI{SessionKey: varOpen + envSessionKey + "}"},

@@ -61,6 +61,8 @@ type rootDeps struct {
 	remote func(cfg *config.Config) (rag.Service, rag.Principal, error)
 	// openBrowser launches the browser of 'login --browser'.
 	openBrowser func(url string) error
+	// updater looks for newer releases and installs them.
+	updater updater
 }
 
 // depsKey carries the root dependencies to every command through its context.
@@ -89,7 +91,7 @@ func WithModelManager(f func(cacheDir string) *models.Manager) RootOption {
 
 // NewRootCmd builds the any-rag root command.
 func NewRootCmd(opts ...RootOption) *cobra.Command {
-	deps := &rootDeps{modelManager: func(dir string) *models.Manager { return models.NewManager(dir) }, remote: client.Open, openBrowser: openBrowser}
+	deps := &rootDeps{modelManager: func(dir string) *models.Manager { return models.NewManager(dir) }, remote: client.Open, openBrowser: openBrowser, updater: newUpdater()}
 	for _, o := range opts {
 		o(deps)
 	}
@@ -101,6 +103,7 @@ func NewRootCmd(opts ...RootOption) *cobra.Command {
 	}
 	root.PersistentPreRun = func(cmd *cobra.Command, _ []string) {
 		cmd.SetContext(context.WithValue(cmd.Context(), depsKey{}, deps))
+		updateNotice(cmd, deps.updater)
 	}
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return &UsageError{Err: err} })
 	addConfigFlags(root)
@@ -110,6 +113,6 @@ func NewRootCmd(opts ...RootOption) *cobra.Command {
 		addOutputFlag(c)
 		root.AddCommand(c)
 	}
-	root.AddCommand(newAdminCmd(), newMigrateCmd(), newVersionCmd(), newConfigCmd(), newModelsCmd(deps), newWhoamiCmd(), newLoginCmd(deps), newLogoutCmd(), newServeCmd(deps), newUICmd(deps), newMCPCmd(deps))
+	root.AddCommand(newAdminCmd(), newMigrateCmd(), newVersionCmd(), newConfigCmd(), newModelsCmd(deps), newWhoamiCmd(), newLoginCmd(deps), newLogoutCmd(), newServeCmd(deps), newUICmd(deps), newMCPCmd(deps), newSelfUpdateCmd(deps))
 	return root
 }

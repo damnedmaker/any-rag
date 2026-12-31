@@ -206,6 +206,18 @@ func sqlitePath(url string) string {
 	return path
 }
 
+// DatabaseExists is nil when there is a database to open: always with Postgres,
+// else when the SQLite file is there (fs.ErrNotExist when it is not).
+func DatabaseExists(db config.Database) error {
+	if db.Driver == "postgres" {
+		return nil
+	}
+	if _, err := os.Stat(sqlitePath(db.URL)); err != nil {
+		return fmt.Errorf("open sqlite: %w", err)
+	}
+	return nil
+}
+
 // MigrateDown reverts the migrations of db after version, without applying
 // pending ones first, and returns the schema version now applied.
 func MigrateDown(ctx context.Context, db config.Database, version int64) (int64, error) {
