@@ -10,7 +10,7 @@ Two instances exchange documents with `push` and `pull`, and a whole collection 
 
 `push` and `pull` always use the local database and name the other instance with `--remote` (default `remote.url`). The remote's credentials come from `remote.token` (`ANY_RAG_REMOTE__TOKEN`) or the cached `any-rag login`, and the remote decides tenant and groups from them: you can only push what you may write and pull what you may read. Applied documents go through the normal ingest path of the receiver: its access rules stamp the groups and it embeds them itself (embeddings are reused only when the embedding space matches). A cursor per remote, tenant and remote subject is kept in the local database and moves only past applied and skipped documents.
 
-A client of its own reads the same feed with `GET /api/v1/sync/changes`. `limit` counts feed entries, not documents, oldest first, so a page can hold fewer documents than `limit`. Read on with `after` set to the `cursor` of the manifest (the first line) until the cursor stops moving. A read that started at `after=0` sends `full=true` on the pages that follow, so it does not get `410` (see below).
+A client of its own reads the same feed with `GET /api/v1/sync/changes`. `limit` counts feed entries, not documents, oldest first, so a page can hold fewer documents than `limit`. Read on with `after` set to the `cursor` of the manifest (the first line) until the cursor stops moving. A manifest without `cursor` means 0: there was nothing readable after `after=0`. A read that started at `after=0` sends `full=true` on the pages that follow, so it does not get `410` (see below).
 
 ## Push, conflicts and pull
 
