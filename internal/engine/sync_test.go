@@ -91,6 +91,39 @@ func TestExportImportRoundTrip(t *testing.T) {
 	}
 }
 
+// TestChangesAfterTheLastCursor: a reader pages until the cursor stops moving,
+// so the read after the last entry answers a manifest with nothing to apply.
+func TestChangesAfterTheLastCursor(t *testing.T) {
+	for name, db := range databases(t) {
+		t.Run(name, func(t *testing.T) {
+			ctx := context.Background()
+			var n atomic.Int64
+			e := open(t, stubConfig(db(t), "a"), &n)
+			p := e.LocalPrincipal()
+			if _, err := e.Ingest(ctx, p, rag.IngestRequest{Collection: "docs", Files: corpus, Wait: true}); err != nil {
+				t.Fatal(err)
+			}
+			manifest := func(after int64) sync.Record {
+				t.Helper()
+				rc, err := e.Changes(ctx, p, rag.ChangesRequest{Collection: "docs", After: after})
+				if err != nil {
+					t.Fatalf("Changes after %d: %v", after, err)
+				}
+				defer func() { _ = rc.Close() }()
+				var m sync.Record
+				if err := json.NewDecoder(rc).Decode(&m); err != nil {
+					t.Fatal(err)
+				}
+				return m
+			}
+			last := manifest(0).Cursor
+			if got := manifest(last); got.Cursor != last || len(got.Counts) != 0 {
+				t.Fatalf("manifest after the last cursor %d = cursor %d, counts %v; want the same cursor and no counts", last, got.Cursor, got.Counts)
+			}
+		})
+	}
+}
+
 // metaNode is one instance of a meta sync test.
 type metaNode struct {
 	t *testing.T

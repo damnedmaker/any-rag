@@ -115,7 +115,7 @@ paths:
   /api/v1/sync/changes:
     get:
       summary: Change feed as NDJSON
-      parameters: [{name: collection, in: query, required: true, schema: {type: string}}, {name: after, in: query, schema: {type: integer, minimum: 0}}, {name: limit, in: query, schema: {type: integer, minimum: 1}}, {name: full, in: query, description: "true continues a read that started at after=0 (no 410)", schema: {type: boolean}}]
+      parameters: [{name: collection, in: query, required: true, schema: {type: string}}, {name: after, in: query, description: "cursor to read after, from the manifest of the read before; 0 or absent starts at the beginning", schema: {type: integer, minimum: 0}}, {name: limit, in: query, description: "most feed entries (not documents) to read, oldest first; absent reads all. Read on from the manifest cursor until it stops moving", schema: {type: integer, minimum: 1}}, {name: full, in: query, description: "true continues a read that started at after=0 (no 410)", schema: {type: boolean}}]
       responses: {"200": {description: NDJSON records, content: {application/x-ndjson: {schema: {type: string}}}}, "400": {$ref: "#/components/responses/E400"}, "401": {$ref: "#/components/responses/E401"}, "403": {$ref: "#/components/responses/E403"}, "404": {$ref: "#/components/responses/E404"}, "410": {$ref: "#/components/responses/E410"}}
   /api/v1/sync/apply:
     post:

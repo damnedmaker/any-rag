@@ -189,6 +189,10 @@ func RunEmbedding(t *testing.T, open Opener) {
 				}
 			}
 		}
+		// A change-feed page with no entries asks for no documents.
+		if got, err := f.s.DocRefs(ctx, f.a, nil); err != nil || len(got) != 0 {
+			t.Fatalf("no ids: DocRefs = %v, %v; want empty", got, err)
+		}
 	})
 
 	t.Run("DocumentContentIsReadGroupAndTenantScoped", func(t *testing.T) {

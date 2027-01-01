@@ -71,6 +71,9 @@ func (s *Store) RetryDocument(ctx context.Context, p rag.Principal, ref rag.DocR
 
 // DocRefs maps the readable ones of the tenant's document ids to collection and path.
 func (s *Store) DocRefs(ctx context.Context, p rag.Principal, ids []rag.DocumentID) (map[rag.DocumentID]rag.DocRef, error) {
+	if len(ids) == 0 { // nil marshals to JSON null, which has no elements to extract
+		return map[rag.DocumentID]rag.DocRef{}, nil
+	}
 	js, err := json.Marshal(ids)
 	if err != nil {
 		return nil, err

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.33.1 - 2027-01-01
+
+### Fixed
+
+- Postgres: `GET /api/v1/sync/changes` with `after` at the last cursor answers an empty manifest with the same cursor instead of 500.
+
+### Documentation
+
+- `limit` of the change feed counts feed entries, not documents; read on from the manifest `cursor` until it stops moving. [Sync](docs/guides/sync.md#model)
+
 ## v0.33.0 - 2026-12-31
 
 ### Added
