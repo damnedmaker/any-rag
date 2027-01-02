@@ -34,6 +34,17 @@ func TestRenderDefaultListsTheFieldDefinitions(t *testing.T) {
 	}
 }
 
+// A client loads the instructions once for every any-rag server it connects to.
+func TestDefaultInstructionsAreShort(t *testing.T) {
+	ss, err := skills.Render(config.Skills{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := skills.Instructions(ss); len(got) >= 500 {
+		t.Errorf("instructions are %d characters, want under 500:\n%s", len(got), got)
+	}
+}
+
 func TestRenderOverrideDisableAndAdd(t *testing.T) {
 	override := config.Skills{Items: []config.SkillItem{{Name: "any-rag", Description: "d", Content: "mine {{.FieldsText}}"}}}
 	if b, _ := body(t, override, "any-rag"); !strings.HasPrefix(b, "mine - task-uid") || strings.Contains(b, "When") {

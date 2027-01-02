@@ -4,7 +4,7 @@ any-rag teaches coding agents how to use it in two ways: an embedded skill that 
 
 ## Show and install skills
 
-`any-rag skills show` prints the rendered enabled skills (name them to print only those). The built-in skill is `any-rag`: when to search, how to store and link documents, and how to use meta.
+`any-rag skills show` prints the rendered enabled skills (name them to print only those). The built-in skill is `any-rag`: when to search, how to cite and how to choose paths. What a single tool does is in its description.
 
 ```sh ci
 mkdir -p "$PWD/.any-rag-guide" && cd "$PWD/.any-rag-guide"
@@ -42,4 +42,4 @@ A body is a Go template with `.Fields` and `.FieldsText` (the field definitions 
 
 ## Field definitions in the skill
 
-When `meta.fields` defines `internal_meta` keys, the rendered skill lists them (name, description, pattern, required) and the MCP `ingest` and `set_meta` tool descriptions carry the same list, so an agent sets only keys that will be accepted. Without definitions the skill says any valid key is accepted. See [concepts](../concepts.md) for the enforcement rules.
+When `meta.fields` defines `internal_meta` keys, the rendered skill lists them (name, description, pattern, required) and the MCP `ingest` and `set_meta` tool descriptions carry the same list, so an agent sets only keys that will be accepted. Without definitions the skill says nothing about fields, and any valid key is accepted. See [concepts](../concepts.md) for the enforcement rules.
