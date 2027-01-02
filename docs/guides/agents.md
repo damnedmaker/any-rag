@@ -4,7 +4,7 @@ any-rag teaches coding agents how to use it in two ways: an embedded skill that 
 
 ## Show and install skills
 
-`any-rag skills show` prints the rendered enabled skills (name them to print only those). The built-in skill is `any-rag`: when to search, how to cite and how to choose paths. What a single tool does is in its description.
+`any-rag skills show` prints the rendered enabled skills (name them to print only those). The built-in skill is `any-rag`: when to search, how to cite and how to choose paths. What a single tool does is in its description, and what a command does in `any-rag --help`.
 
 ```sh ci
 mkdir -p "$PWD/.any-rag-guide" && cd "$PWD/.any-rag-guide"
