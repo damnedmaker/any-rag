@@ -44,7 +44,7 @@ type data struct {
 func Render(cfg config.Skills, fields []rag.MetaField) ([]Skill, error) {
 	items := []config.SkillItem{{
 		Name:        config.BuiltinSkill,
-		Description: "Search, store, link and label markdown documents in any-rag, the shared document memory. Use it to look things up before answering from memory and to keep notes, specs and decisions.",
+		Description: "Shared memory of markdown documents. Search it before answering from memory, and keep notes, specs and decisions in it.",
 		Content:     defaultBody,
 	}}
 	for _, it := range cfg.Items {

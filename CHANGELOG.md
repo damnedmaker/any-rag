@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.33.2 - 2027-01-02
+
+### Changed
+
+- The built-in `any-rag` skill, which is also the MCP server instructions, is much shorter: it keeps only what no tool description says, a pointer to the CLI, and the `internal_meta` definitions when there are any. Run `any-rag skills install` again to update an installed `SKILL.md`.
+
 ## v0.33.1 - 2027-01-01
 
 ### Fixed
